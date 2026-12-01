@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  BookOpen,
   CheckCircle2,
   Copy,
   Download,
@@ -11,6 +12,7 @@ import {
   Globe,
   History,
   Languages,
+  MonitorDown,
   Moon,
   Printer,
   Radar,
@@ -42,7 +44,7 @@ import {
 const STORAGE_KEY = "verivibe_web_reports_v1";
 const PREFS_KEY = "verivibe_web_prefs_v1";
 
-type TabId = "live" | "api" | "files" | "history" | "self" | "limits";
+type TabId = "live" | "api" | "files" | "history" | "self" | "guide" | "limits";
 
 export default function VeriVibeWebPage() {
   const [locale, setLocale] = useState<Locale>("ar");
@@ -308,11 +310,12 @@ export default function VeriVibeWebPage() {
             </button>
             <a
               className="vv-btn-ghost"
-              href="https://github.com/albahnasawy/ai-app-auditor"
+              href="https://github.com/albahnasawy/ai-app-auditor/releases/latest"
               target="_blank"
               rel="noreferrer"
             >
-              <span>{dict.githubLinkLabel}</span>
+              <MonitorDown size={16} />
+              <span>{dict.downloadWindowsLabel}</span>
             </a>
             <a
               className="vv-btn-ghost"
@@ -372,6 +375,14 @@ export default function VeriVibeWebPage() {
             >
               <Radar size={16} />
               <span>{dict.tabs.self}</span>
+            </button>
+            <button
+              type="button"
+              className={tab === "guide" ? "vv-tab active" : "vv-tab"}
+              onClick={() => setTab("guide")}
+            >
+              <BookOpen size={16} />
+              <span>{dict.tabs.guide}</span>
             </button>
             <button
               type="button"
@@ -611,6 +622,28 @@ export default function VeriVibeWebPage() {
             <p className="vv-muted" style={{ marginTop: 12 }}>
               {dict.selfAuditSection.honestyNote}
             </p>
+          </section>
+        )}
+
+        {tab === "guide" && (
+          <section className="vv-card vv-no-print">
+            <h2 className="vv-hero-title">{dict.guideSection.title}</h2>
+            <p className="vv-muted">{dict.guideSection.subtitle}</p>
+            <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
+              {dict.guideSection.steps.map((step, idx) => (
+                <div key={idx} className="vv-pillar-card">
+                  <h3 style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 700, color: "var(--vv-cyan)" }}>
+                    {step.title}
+                  </h3>
+                  <p className="vv-muted" style={{ color: "var(--vv-text)", lineHeight: 1.7 }}>
+                    {step.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <div className="vv-evidence-box" style={{ marginTop: 14, borderColor: "var(--vv-border-strong)" }}>
+              <strong>{dict.guideSection.tipLabel}</strong> {dict.guideSection.tipText}
+            </div>
           </section>
         )}
 

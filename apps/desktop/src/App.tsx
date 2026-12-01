@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { open as openExternal } from "@tauri-apps/plugin-shell";
 import {
+  BookOpen,
   CheckCircle2,
   Copy,
   Download,
@@ -78,7 +79,7 @@ interface RustFolderScan {
   storage_signals: string[];
 }
 
-type TabId = "live" | "api" | "folder" | "history" | "self" | "limits";
+type TabId = "live" | "api" | "folder" | "history" | "self" | "guide" | "limits";
 
 function isTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -794,13 +795,6 @@ export default function App() {
                 <button
                   type="button"
                   className="vv-btn-ghost"
-                  onClick={() => openLink("https://github.com/albahnasawy/ai-app-auditor")}
-                >
-                  {dict.githubLinkLabel}
-                </button>
-                <button
-                  type="button"
-                  className="vv-btn-ghost"
                   onClick={() => openLink("https://github.com/albahnasawy/ai-app-auditor-skill")}
                 >
                   <Sparkles size={15} />
@@ -851,6 +845,14 @@ export default function App() {
               >
                 <Radar size={16} />
                 <span>{dict.tabs.self}</span>
+              </button>
+              <button
+                type="button"
+                className={tab === "guide" ? "vv-tab active" : "vv-tab"}
+                onClick={() => setTab("guide")}
+              >
+                <BookOpen size={16} />
+                <span>{dict.tabs.guide}</span>
               </button>
               <button
                 type="button"
@@ -1094,6 +1096,28 @@ export default function App() {
               <p className="vv-muted" style={{ marginTop: 12 }}>
                 {dict.selfAuditSection.honestyNote}
               </p>
+            </section>
+          )}
+
+          {tab === "guide" && (
+            <section className="vv-card vv-no-print">
+              <h2 className="vv-hero-title">{dict.guideSection.title}</h2>
+              <p className="vv-muted">{dict.guideSection.subtitle}</p>
+              <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
+                {dict.guideSection.steps.map((step, idx) => (
+                  <div key={idx} className="vv-pillar-card">
+                    <h3 style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 700, color: "var(--vv-cyan)" }}>
+                      {step.title}
+                    </h3>
+                    <p className="vv-muted" style={{ color: "var(--vv-text)", lineHeight: 1.7 }}>
+                      {step.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="vv-evidence-box" style={{ marginTop: 14, borderColor: "var(--vv-border-strong)" }}>
+                <strong>{dict.guideSection.tipLabel}</strong> {dict.guideSection.tipText}
+              </div>
             </section>
           )}
 

@@ -7,6 +7,7 @@ export interface Dictionary {
   webBadge: string;
   desktopBadge: string;
   skillLinkLabel: string;
+  downloadWindowsLabel: string;
   githubLinkLabel: string;
   themeDark: string;
   themeLight: string;
@@ -18,6 +19,7 @@ export interface Dictionary {
     folder: string;
     history: string;
     self: string;
+    guide: string;
     limits: string;
   };
   liveSection: {
@@ -98,6 +100,13 @@ export interface Dictionary {
     subtitle: string;
     items: string[];
   };
+  guideSection: {
+    title: string;
+    subtitle: string;
+    tipLabel: string;
+    tipText: string;
+    steps: { title: string; desc: string }[];
+  };
   pillars: Record<PillarId, { title: string; short: string; desc: string }>;
   severities: Record<Severity, string>;
   kinds: Record<EvidenceKind, string>;
@@ -112,6 +121,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     webBadge: "نسخة الويب",
     desktopBadge: "سطح المكتب • Windows 11",
     skillLinkLabel: "الـ Skill للوكلاء",
+    downloadWindowsLabel: "تحميل نسخة Windows",
     githubLinkLabel: "GitHub",
     themeDark: "الوضع الداكن",
     themeLight: "الوضع الفاتح",
@@ -123,6 +133,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       folder: "فحص مجلد مشروع",
       history: "سجل الفحوصات",
       self: "فحص ذاتي",
+      guide: "دليل الاستخدام",
       limits: "حدودي بصراحة",
     },
     liveSection: {
@@ -212,6 +223,36 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
         "فحص الملفات السريع يبحث عن أنماط الخطر المعروفة بحدود كلمة واضحة، وليس بديلاً عن مراجعة كود كاملة سطر بسطر.",
       ],
     },
+    guideSection: {
+      title: "دليل المستخدم — كيف تفحص تطبيقك خطوة بخطوة؟",
+      subtitle:
+        "مصمم لغير المبرمجين وأصحاب التطبيقات المولّدة بالذكاء الاصطناعي للحصول على تقرير واضح وقابل للتنفيذ في دقائق.",
+      tipLabel: "نصيحة ذهبية:",
+      tipText:
+        "لا تعتمد على شكل الواجهة الجميل فقط؛ أعد الفحص بعد كل إصلاح، وتأكد بنفسك من حفظ بيانات اختبار حقيقية بعد إعادة تحميل الصفحة.",
+      steps: [
+        {
+          title: "1. فحص الرابط الحي للتطبيق المنشور",
+          desc: "افتح تبويب «فحص رابط حي»، الصق رابط موقعك أو تطبيقك (مثل https://my-app.vercel.app)، واضغط «ابدأ الفحص الحي». سيفحص التطبيق الاستجابة، وترويسات الأمان، وملف robots.txt، وصفحة /admin، والأسرار المكشوفة، وإشارات الحفظ.",
+        },
+        {
+          title: "2. قراءة مقياس الجاهزية والفرق بين «فحص حي» و«دليل كود»",
+          desc: "تظهر لك نسبة الجاهزية من 100% مع شارات واضحة: «فحص حي» يعني أن المدقق اتصل فعلياً بالسيرفر وسجل كود الرد والوقت، أما «دليل كود» فيعني أنه فحص ما ظهر في الكود فقط ويحتاج تأكيداً عملياً داخل التطبيق.",
+        },
+        {
+          title: "3. انسخ «برومبت الإصلاح الجاهز» لنموذج البرمجة",
+          desc: "تحت كل مشكلة ستجد إجراءً تصحيحياً مرقماً وبرومبت إصلاح جاهزاً مملوءاً بالدليل الفعلي. اضغط «نسخ البرومبت» (أو «نسخ برومبتات الحرجة والعالية») وأعطه لنفس الأداة أو النموذج الذي بنى تطبيقك، ثم اطلب منه دليل التحقق بعد الإصلاح.",
+        },
+        {
+          title: "4. فحص الـ API بدون دخول وفحص ملفات المشروع",
+          desc: "من تبويب «فحص API بدون دخول» اختبر أي رابط واجهة برمجية للتأكد أنه لا يرد بالبيانات دون تسجيل دخول. ومن «فحص ملفات الكود» (في الويب) أو «فحص مجلد مشروع» (في نسخة Windows) افحص ملفاتك محلياً لاكتشاف أي مفاتيح أو كلمات سر مكتوبة في الكود.",
+        },
+        {
+          title: "5. متى تستخدم الويب، أو نسخة Windows، أو الـ Skill للوكلاء؟",
+          desc: "نسخة الويب مثالية للفحص السريع من أي جهاز؛ نسخة Windows تفحص مجلدات مشروعك على جهازك مباشرة دون قيود متصفح؛ أما «الـ Skill للوكلاء» فتُضاف لوكيل البرمجة (مثل Antigravity أو Claude Code) ليفحص مشروعك سطر بسطر ويختبر الحفظ في متصفح حقيقي.",
+        },
+      ],
+    },
     pillars: {
       operation: {
         title: "التشغيل الحقيقي",
@@ -264,6 +305,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     webBadge: "Web Edition",
     desktopBadge: "Desktop • Windows 11",
     skillLinkLabel: "Agent Skill",
+    downloadWindowsLabel: "Download Windows",
     githubLinkLabel: "GitHub",
     themeDark: "Dark Mode",
     themeLight: "Light Mode",
@@ -275,6 +317,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       folder: "Project Folder Scan",
       history: "Audit History",
       self: "Self-Audit",
+      guide: "User Guide",
       limits: "Honest Limits",
     },
     liveSection: {
@@ -362,6 +405,36 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
         "External probing alone cannot prove real database persistence; code checks are marked as Code Evidence until verified with test data + reload.",
         "Secret & token rotation can only be confirmed inside your hosting/service dashboard, never externally.",
         "Pattern-based secret scanning uses strict word-boundary rules and does not replace a full line-by-line code review.",
+      ],
+    },
+    guideSection: {
+      title: "User Guide — How to Audit Your App Step by Step",
+      subtitle:
+        "Built for non-coders and AI app builders to get an honest, actionable security & readiness report in minutes.",
+      tipLabel: "Pro Tip:",
+      tipText:
+        "Never trust a polished UI alone; re-run the audit after every fix, and manually confirm test records survive a full page reload.",
+      steps: [
+        {
+          title: "1. Run a Live URL Audit on Your Published App",
+          desc: "Open the 'Live URL Audit' tab, paste your deployed link (e.g. https://my-app.vercel.app), and click 'Run Live Audit'. VeriVibe checks reachability, security headers, robots.txt, /admin exposure, hardcoded secrets, and persistence signals.",
+        },
+        {
+          title: "2. Understand 'Live Probe' vs 'Code Evidence'",
+          desc: "Your Readiness Score (0–100%) comes only from checks actually executed. 'Live Probe' means a real server/native HTTP request confirmed the status code and timing; 'Code Evidence' reflects static HTML/source signals that still need live verification.",
+        },
+        {
+          title: "3. Copy the Ready Fix Prompt to Your AI Builder",
+          desc: "Every issue includes numbered corrective steps and a pre-filled Fix Prompt with exact evidence. Click 'Copy Prompt' (or 'Copy Critical & High Prompts'), paste it into the AI tool that built your app, and demand verification evidence after fixing.",
+        },
+        {
+          title: "4. Probe APIs Without Login & Scan Local Code",
+          desc: "Use 'Unauth API Probe' to verify backend endpoints do not leak data without authentication. Use 'Code File Scan' (Web) or 'Project Folder Scan' (Windows Desktop) to catch exposed API keys and browser-only storage locally.",
+        },
+        {
+          title: "5. Web vs Windows Desktop vs Agent Skill",
+          desc: "Use Web for instant checks from anywhere; download the Windows 11 Desktop app for native folder scanning without browser CORS limits; install the Agent Skill inside coding agents (Antigravity, Claude Code, Codex) for deep line-by-line audits and Playwright browser testing.",
+        },
       ],
     },
     pillars: {
