@@ -1,0 +1,411 @@
+import type { EvidenceKind, Locale, PillarId, Severity } from "./types";
+
+export interface Dictionary {
+  brandName: string;
+  brandSubtitle: string;
+  brandTagline: string;
+  webBadge: string;
+  desktopBadge: string;
+  skillLinkLabel: string;
+  githubLinkLabel: string;
+  themeDark: string;
+  themeLight: string;
+  langSwitch: string;
+  tabs: {
+    live: string;
+    api: string;
+    files: string;
+    folder: string;
+    history: string;
+    self: string;
+    limits: string;
+  };
+  liveSection: {
+    title: string;
+    subtitle: string;
+    urlPlaceholder: string;
+    runBtn: string;
+    runningBtn: string;
+    errorInvalidUrl: string;
+    errorEmptyUrl: string;
+    errorFailed: string;
+  };
+  apiSection: {
+    title: string;
+    subtitle: string;
+    urlPlaceholder: string;
+    bodyPlaceholder: string;
+    runBtn: string;
+    runningBtn: string;
+    errorEmpty: string;
+    statusLabel: string;
+  };
+  filesSection: {
+    title: string;
+    subtitle: string;
+    dropHint: string;
+    selectFilesBtn: string;
+    selectFolderBtn: string;
+    folderPlaceholder: string;
+    scanFolderBtn: string;
+    scanningBtn: string;
+    scannedFilesCount: string;
+  };
+  reportSection: {
+    readinessTitle: string;
+    readinessSub: string;
+    passedLabel: string;
+    issuesLabel: string;
+    totalLabel: string;
+    allPillars: string;
+    evidenceLabel: string;
+    fixLabel: string;
+    promptLabel: string;
+    copyPromptBtn: string;
+    copiedBtn: string;
+    copyFailedBtn: string;
+    copyCriticalBtn: string;
+    copiedCriticalBtn: string;
+    exportMd: string;
+    exportJson: string;
+    exportPdf: string;
+    noFindingsMatch: string;
+  };
+  historySection: {
+    title: string;
+    subtitle: string;
+    empty: string;
+    openReport: string;
+    deleteAll: string;
+    deletedHint: string;
+  };
+  selfAuditSection: {
+    title: string;
+    subtitle: string;
+    runBtn: string;
+    dir: string;
+    viewport: string;
+    contentWidth: string;
+    horizontalScroll: string;
+    yes: string;
+    no: string;
+    smallButtons: string;
+    savedReports: string;
+    honestyNote: string;
+  };
+  limitsSection: {
+    title: string;
+    subtitle: string;
+    items: string[];
+  };
+  pillars: Record<PillarId, { title: string; short: string; desc: string }>;
+  severities: Record<Severity, string>;
+  kinds: Record<EvidenceKind, string>;
+}
+
+export const DICTIONARY: Record<Locale, Dictionary> = {
+  ar: {
+    brandName: "VeriVibe",
+    brandSubtitle: "مدقق تطبيقات الذكاء الاصطناعي",
+    brandTagline:
+      "مدقق مستقل يكشف الفارق بين الواجهة الجاهزة والتشغيل الحقيقي والأمان وحفظ البيانات — بأدلة فعلية وبرومبتات إصلاح جاهزة.",
+    webBadge: "نسخة الويب",
+    desktopBadge: "سطح المكتب • Windows 11",
+    skillLinkLabel: "الـ Skill للوكلاء",
+    githubLinkLabel: "GitHub",
+    themeDark: "الوضع الداكن",
+    themeLight: "الوضع الفاتح",
+    langSwitch: "EN",
+    tabs: {
+      live: "فحص رابط حي",
+      api: "فحص API بدون دخول",
+      files: "فحص ملفات الكود",
+      folder: "فحص مجلد مشروع",
+      history: "سجل الفحوصات",
+      self: "فحص ذاتي",
+      limits: "حدودي بصراحة",
+    },
+    liveSection: {
+      title: "الفحص الحي للتطبيق المنشور",
+      subtitle:
+        "يفحص الرابط من السيرفر/الجهاز دون قيود CORS، ويميز بصراحة بين «فحص حي» و«دليل كود».",
+      urlPlaceholder: "https://your-app.vercel.app",
+      runBtn: "ابدأ الفحص الحي",
+      runningBtn: "جارٍ الفحص الحي...",
+      errorInvalidUrl: "الرابط غير صحيح. استخدم رابطاً يبدأ بـ https:// أو http://",
+      errorEmptyUrl: "اكتب رابط التطبيق أولاً.",
+      errorFailed: "تعذر إتمام الفحص الحي.",
+    },
+    apiSection: {
+      title: "اختبار واجهة برمجية (API) دون تسجيل دخول",
+      subtitle:
+        "يرسل طلباً حقيقياً بدون توكن أو كوكيز لإثبات هل المسار محمي على السيرفر أم مكشوف.",
+      urlPlaceholder: "https://your-app.vercel.app/api/admin/users",
+      bodyPlaceholder: "{}",
+      runBtn: "أرسل طلباً دون دخول",
+      runningBtn: "جارٍ الاتصال...",
+      errorEmpty: "اكتب رابط الـ API أولاً.",
+      statusLabel: "كود الرد",
+    },
+    filesSection: {
+      title: "فحص ملفات الكود المحلية",
+      subtitle:
+        "يبحث عن الأسرار المكشوفة وإشارات الحفظ في المتصفح مقابل الاتصال الفعلي بالسيرفر — دون رفع ملفاتك لجهة خارجية.",
+      dropHint: "اسحب ملفات المشروع هنا أو اختر ملفات (.js, .ts, .tsx, .env, .json, .html)",
+      selectFilesBtn: "اختر ملفات من جهازك",
+      selectFolderBtn: "تصفح مجلد المشروع",
+      folderPlaceholder: "C:\\Projects\\my-ai-app",
+      scanFolderBtn: "افحص المجلد الآن",
+      scanningBtn: "جارٍ مسح المجلد...",
+      scannedFilesCount: "عدد الملفات المفحوصة",
+    },
+    reportSection: {
+      readinessTitle: "نسبة الجاهزية المقاسة",
+      readinessSub: "محسوبة من الفحوصات المنفذة فعلاً فقط",
+      passedLabel: "فحوصات سليمة",
+      issuesLabel: "ملاحظات مفتوحة",
+      totalLabel: "إجمالي الفحوصات",
+      allPillars: "كل المحاور",
+      evidenceLabel: "الدليل الفعلي",
+      fixLabel: "الإجراء التصحيحي",
+      promptLabel: "برومبت الإصلاح الجاهز (انسخه لنموذج البرمجة)",
+      copyPromptBtn: "نسخ البرومبت",
+      copiedBtn: "تم النسخ ✓",
+      copyFailedBtn: "حدد النص وانسخه",
+      copyCriticalBtn: "نسخ برومبتات الحرجة والعالية",
+      copiedCriticalBtn: "تم نسخ الكل ✓",
+      exportMd: "تصدير Markdown",
+      exportJson: "تصدير JSON",
+      exportPdf: "طباعة / PDF",
+      noFindingsMatch: "لا توجد نتائج ضمن هذا المحور.",
+    },
+    historySection: {
+      title: "سجل الفحوصات المحفوظة محلياً",
+      subtitle: "محفوظ في متصفحك/جهازك فقط (localStorage) ولا يُرسل لأي طرف خارجي.",
+      empty: "لا توجد تقارير محفوظة بعد. شغّل فحصاً ليظهر هنا.",
+      openReport: "عرض التقرير",
+      deleteAll: "مسح السجل بالكامل",
+      deletedHint: "تم مسح السجل.",
+    },
+    selfAuditSection: {
+      title: "لوحة الفحص الذاتي لـ VeriVibe",
+      subtitle: "تقيس هذه الواجهة نفسها حياً: الاتجاه، العرض على الشاشة، التمرير الأفقي، وأحجام الأزرار.",
+      runBtn: "شغّل الفحص الذاتي الآن",
+      dir: "اتجاه الصفحة (dir)",
+      viewport: "عرض النافذة",
+      contentWidth: "عرض المحتوى الفعلي",
+      horizontalScroll: "يوجد تمرير أفقي؟",
+      yes: "نعم (يحتاج إصلاح)",
+      no: "لا (سليم)",
+      smallButtons: "أزرار أصغر من 36px",
+      savedReports: "التقارير المحفوظة",
+      honestyNote: "هذا المدقق يلتزم بنفس معاييره الصارمة ولا يدّعي نتيجة لم يقسها.",
+    },
+    limitsSection: {
+      title: "حدودي بصراحة (ما لا أدّعيه)",
+      subtitle: "الشفافية الكاملة جزء من التدقيق المستقل — هذه الأمور تحتاج فحصاً بمتصفح أو وكيل برمجة:",
+      items: [
+        "لا أهاجم خادماً من المتصفح وحده؛ الفحص الحي يتم من السيرفر أو عبر محرك Rust في تطبيق سطح المكتب.",
+        "لا أشاهد مشاريع GitHub الخاصة ولا أي بيانات خلف تسجيل دخول دون صلاحية صريحة وتوكن في متغير بيئة.",
+        "لا أثبت حفظ البيانات فعلياً من رابط خارجي وحده؛ نتائج الكود موسومة كـ «دليل كود» والحفظ الحقيقي يحتاج إدخال بيانات وإعادة تحميل بمتصفح.",
+        "تدوير المفاتيح وتوكنات الإدارة لا يُفحص من الخارج، بل يُتحقق منه من لوحة تحكم الاستضافة نفسها.",
+        "فحص الملفات السريع يبحث عن أنماط الخطر المعروفة بحدود كلمة واضحة، وليس بديلاً عن مراجعة كود كاملة سطر بسطر.",
+      ],
+    },
+    pillars: {
+      operation: {
+        title: "التشغيل الحقيقي",
+        short: "التشغيل",
+        desc: "هل التطبيق يرد ويعمل فعلاً كمستخدم حقيقي أم واجهة شكلية؟",
+      },
+      security: {
+        title: "الأمان",
+        short: "الأمان",
+        desc: "حماية الترويسات، الأسرار المكشوفة، صفحات الأدمن، وواجهات الـ API.",
+      },
+      persistence: {
+        title: "حفظ البيانات",
+        short: "الحفظ",
+        desc: "هل البيانات تُحفظ في قاعدة بيانات حقيقية أم تضيع في المتصفح فقط؟",
+      },
+      identity: {
+        title: "الهوية والتصميم",
+        short: "الهوية",
+        desc: "ثبات العنوان والهوية والتصميم المميز بعيداً عن القوالب المكررة.",
+      },
+      mobile: {
+        title: "الموبايل والاتجاه RTL",
+        short: "الموبايل RTL",
+        desc: "الملاءمة على شاشة 390px بدون تمرير أفقي وأزرار لمس مريحة.",
+      },
+      maintenance: {
+        title: "الصيانة",
+        short: "الصيانة",
+        desc: "استقرار البنية، وضوح الأخطاء، ووجود نسخ احتياطية وطريقة تراجع.",
+      },
+    },
+    severities: {
+      critical: "حرجة",
+      high: "عالية",
+      medium: "متوسطة",
+      low: "منخفضة",
+      pass: "سليمة",
+    },
+    kinds: {
+      live: "فحص حي",
+      code: "دليل كود",
+    },
+  },
+  en: {
+    brandName: "VeriVibe",
+    brandSubtitle: "AI-Generated Apps Auditor",
+    brandTagline:
+      "Independent auditor revealing the gap between shiny UI and real operation, security, and data saving — with concrete evidence & copyable fix prompts.",
+    webBadge: "Web Edition",
+    desktopBadge: "Desktop • Windows 11",
+    skillLinkLabel: "Agent Skill",
+    githubLinkLabel: "GitHub",
+    themeDark: "Dark Mode",
+    themeLight: "Light Mode",
+    langSwitch: "عربي",
+    tabs: {
+      live: "Live URL Audit",
+      api: "Unauth API Probe",
+      files: "Code File Scan",
+      folder: "Project Folder Scan",
+      history: "Audit History",
+      self: "Self-Audit",
+      limits: "Honest Limits",
+    },
+    liveSection: {
+      title: "Live Deployed App Audit",
+      subtitle:
+        "Probes your URL from the server/native runtime without browser CORS restrictions, clearly labeling Live Probe vs Code Evidence.",
+      urlPlaceholder: "https://your-app.vercel.app",
+      runBtn: "Run Live Audit",
+      runningBtn: "Probing live...",
+      errorInvalidUrl: "Invalid URL. Use a full URL starting with https:// or http://",
+      errorEmptyUrl: "Enter the target app URL first.",
+      errorFailed: "Live audit request failed.",
+    },
+    apiSection: {
+      title: "Unauthenticated API Endpoint Probe",
+      subtitle:
+        "Sends a real HTTP request with zero auth headers or cookies to verify server-side access control.",
+      urlPlaceholder: "https://your-app.vercel.app/api/admin/users",
+      bodyPlaceholder: "{}",
+      runBtn: "Send Unauth Request",
+      runningBtn: "Sending request...",
+      errorEmpty: "Enter the API endpoint URL first.",
+      statusLabel: "Status",
+    },
+    filesSection: {
+      title: "Local Code Scanner",
+      subtitle:
+        "Scans local source files for exposed secrets and browser-only storage signals — never uploads your code to third parties.",
+      dropHint: "Drop project files here or browse (.js, .ts, .tsx, .env, .json, .html)",
+      selectFilesBtn: "Select Local Files",
+      selectFolderBtn: "Browse Project Folder",
+      folderPlaceholder: "C:\\Projects\\my-ai-app",
+      scanFolderBtn: "Scan Folder Now",
+      scanningBtn: "Scanning folder...",
+      scannedFilesCount: "Files scanned",
+    },
+    reportSection: {
+      readinessTitle: "Measured Readiness Score",
+      readinessSub: "Computed strictly from executed checks",
+      passedLabel: "Passed",
+      issuesLabel: "Open Findings",
+      totalLabel: "Total Checks",
+      allPillars: "All Pillars",
+      evidenceLabel: "Actual Evidence",
+      fixLabel: "Corrective Action",
+      promptLabel: "Ready-to-Copy Fix Prompt",
+      copyPromptBtn: "Copy Prompt",
+      copiedBtn: "Copied ✓",
+      copyFailedBtn: "Select & copy manually",
+      copyCriticalBtn: "Copy Critical & High Prompts",
+      copiedCriticalBtn: "All Copied ✓",
+      exportMd: "Export Markdown",
+      exportJson: "Export JSON",
+      exportPdf: "Print / PDF",
+      noFindingsMatch: "No findings under this pillar filter.",
+    },
+    historySection: {
+      title: "Locally Saved Audit History",
+      subtitle: "Stored only on your device (localStorage) and never shared externally.",
+      empty: "No saved reports yet. Run an audit to store it here.",
+      openReport: "Open Report",
+      deleteAll: "Clear History",
+      deletedHint: "History cleared.",
+    },
+    selfAuditSection: {
+      title: "VeriVibe Self-Audit Panel",
+      subtitle: "Live DOM checks on this interface itself: direction, viewport width, horizontal overflow, and touch button sizes.",
+      runBtn: "Run Self-Audit",
+      dir: "Document Direction (dir)",
+      viewport: "Viewport Width",
+      contentWidth: "Content Scroll Width",
+      horizontalScroll: "Horizontal Overflow?",
+      yes: "Yes (Needs Fix)",
+      no: "No (Clean)",
+      smallButtons: "Buttons under 36px",
+      savedReports: "Saved Reports",
+      honestyNote: "VeriVibe holds itself to the exact same standards and never fabricates unmeasured metrics.",
+    },
+    limitsSection: {
+      title: "Honest Limits (What I Do Not Claim)",
+      subtitle: "Transparency is core to independent auditing — these checks require a real browser or coding agent:",
+      items: [
+        "I never fake server probes from the browser alone; live checks run server-side or via the Rust desktop engine.",
+        "I cannot inspect private GitHub repos or behind-login flows without explicit authorization and an environment token.",
+        "External probing alone cannot prove real database persistence; code checks are marked as Code Evidence until verified with test data + reload.",
+        "Secret & token rotation can only be confirmed inside your hosting/service dashboard, never externally.",
+        "Pattern-based secret scanning uses strict word-boundary rules and does not replace a full line-by-line code review.",
+      ],
+    },
+    pillars: {
+      operation: {
+        title: "Real Operation",
+        short: "Operation",
+        desc: "Does the app actually respond and complete user flows beyond a pretty shell?",
+      },
+      security: {
+        title: "Security",
+        short: "Security",
+        desc: "Security headers, exposed secrets, admin routes, and server-side API auth.",
+      },
+      persistence: {
+        title: "Data Saving",
+        short: "Persistence",
+        desc: "Is data saved in a real database/server or trapped in localStorage?",
+      },
+      identity: {
+        title: "Identity & Design",
+        short: "Identity",
+        desc: "Consistent branding, page title, and distinctive UI beyond generic templates.",
+      },
+      mobile: {
+        title: "Mobile & RTL",
+        short: "Mobile / RTL",
+        desc: "390px responsiveness without horizontal overflow and >= 36px touch targets.",
+      },
+      maintenance: {
+        title: "Maintenance",
+        short: "Maintenance",
+        desc: "Clean architecture, clear error handling, backups, and rollback paths.",
+      },
+    },
+    severities: {
+      critical: "Critical",
+      high: "High",
+      medium: "Medium",
+      low: "Low",
+      pass: "Pass",
+    },
+    kinds: {
+      live: "Live Probe",
+      code: "Code Evidence",
+    },
+  },
+};

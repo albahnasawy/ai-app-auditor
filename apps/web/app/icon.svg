@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="vv-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#060A16"/>
+    </linearGradient>
+    <linearGradient id="vv-cyan-emerald" x1="22" y1="26" x2="106" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="55%" stop-color="#14B8A6"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="vv-indigo" x1="30" y1="24" x2="96" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="vv-beam" x1="18" y1="64" x2="110" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#34D399" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#vv-bg)"/>
+  <rect x="7" y="7" width="114" height="114" rx="27" stroke="url(#vv-indigo)" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- Outer Vibe V -->
+  <path d="M27 36L52 89C54 93 59 93 61 89L82 44" stroke="url(#vv-indigo)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.88"/>
+  <!-- Interlocking Verify V / Checkmark -->
+  <path d="M44 43L63 85C65 89 70 89 72 85L102 33" stroke="url(#vv-cyan-emerald)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cyber Scan Beam -->
+  <line x1="20" y1="64" x2="108" y2="64" stroke="url(#vv-beam)" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="102" cy="33" r="4.5" fill="#34D399"/>
+</svg>
