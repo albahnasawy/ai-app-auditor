@@ -133,13 +133,13 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     langSwitch: "EN",
     tabs: {
       live: "فحص رابط حي",
-      api: "فحص API بدون دخول",
-      files: "فحص ملفات الكود",
-      folder: "فحص مجلد مشروع",
-      history: "سجل الفحوصات",
+      api: "فحص API",
+      files: "فحص الملفات",
+      folder: "فحص مجلد",
+      history: "السجل",
       self: "فحص ذاتي",
       guide: "دليل الاستخدام",
-      limits: "حدودي بصراحة",
+      limits: "نطاق الاستخدام",
     },
     liveSection: {
       title: "الفحص الحي للتطبيق المنشور",
@@ -218,7 +218,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       honestyNote: "هذا المدقق يلتزم بنفس معاييره الصارمة ولا يدّعي نتيجة لم يقسها.",
     },
     limitsSection: {
-      title: "حدودي بصراحة (ما لا أدّعيه)",
+      title: "نطاق الاستخدام وحدود الفحص",
       subtitle: "الشفافية الكاملة جزء من التدقيق المستقل — هذه الأمور تحتاج فحصاً بمتصفح أو وكيل برمجة:",
       items: [
         "لا أهاجم خادماً من المتصفح وحده؛ الفحص الحي يتم من السيرفر أو عبر محرك Rust في تطبيق سطح المكتب.",
@@ -319,14 +319,14 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     themeLight: "Light Mode",
     langSwitch: "عربي",
     tabs: {
-      live: "Live URL Audit",
-      api: "Unauth API Probe",
-      files: "Code File Scan",
-      folder: "Project Folder Scan",
-      history: "Audit History",
+      live: "Live Audit",
+      api: "API Probe",
+      files: "Code Scan",
+      folder: "Folder Scan",
+      history: "History",
       self: "Self-Audit",
       guide: "User Guide",
-      limits: "Honest Limits",
+      limits: "Usage Scope",
     },
     liveSection: {
       title: "Live Deployed App Audit",
@@ -405,7 +405,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       honestyNote: "VeriVibe holds itself to the exact same standards and never fabricates unmeasured metrics.",
     },
     limitsSection: {
-      title: "Honest Limits (What I Do Not Claim)",
+      title: "Usage Scope & Audit Boundaries",
       subtitle: "Transparency is core to independent auditing — these checks require a real browser or coding agent:",
       items: [
         "I never fake server probes from the browser alone; live checks run server-side or via the Rust desktop engine.",

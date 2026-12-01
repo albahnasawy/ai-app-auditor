@@ -803,7 +803,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="vv-tabs" style={{ marginTop: 14 }}>
+            <div className="vv-tabs-nav" style={{ marginTop: 14 }}>
               <button
                 type="button"
                 className={tab === "live" ? "vv-tab active" : "vv-tab"}
@@ -1115,8 +1115,9 @@ export default function App() {
                   </div>
                 ))}
               </div>
-              <div className="vv-evidence-box" style={{ marginTop: 14, borderColor: "var(--vv-border-strong)" }}>
-                <strong>{dict.guideSection.tipLabel}</strong> {dict.guideSection.tipText}
+              <div className="vv-tip-box">
+                <span className="vv-tip-label">{dict.guideSection.tipLabel}</span>
+                <span>{dict.guideSection.tipText}</span>
               </div>
             </section>
           )}

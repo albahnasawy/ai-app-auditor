@@ -383,6 +383,33 @@ textarea {
   flex-wrap: wrap;
 }
 
+.vv-tabs-nav {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vv-tabs-nav .vv-tab {
+  width: 100%;
+  justify-content: center;
+  padding: 8px 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 960px) {
+  .vv-tabs-nav {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .vv-tabs-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .vv-tab {
   min-height: 42px;
   padding: 8px 14px;
@@ -395,7 +422,7 @@ textarea {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   transition: all 0.15s ease;
 }
 
@@ -574,6 +601,26 @@ textarea {
   font-size: 12.5px;
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+.vv-tip-box {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--vv-medium-bg);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  border-inline-start: 4px solid var(--vv-medium);
+  color: var(--vv-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.75;
+}
+
+.vv-tip-label {
+  color: var(--vv-medium);
+  font-weight: 800;
+  margin-inline-end: 6px;
 }
 
 .vv-prompt-pre {
