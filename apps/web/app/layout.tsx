@@ -20,10 +20,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-theme="dark"
       style={
         {
-          "--vv-font-ar": '"IBM Plex Sans Arabic"',
-          "--vv-font-en": '"Inter"',
+          "--vv-font-ar": '"Cairo"',
+          "--vv-font-en": '"Cairo"',
           "--vv-font-mono": '"JetBrains Mono", ui-monospace, monospace',
-          "--vv-font-sans": '"IBM Plex Sans Arabic", "Inter", system-ui, sans-serif',
+          "--vv-font-sans": '"Cairo", system-ui, sans-serif',
         } as React.CSSProperties
       }
     >
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
           rel="stylesheet"
         />
       </head>

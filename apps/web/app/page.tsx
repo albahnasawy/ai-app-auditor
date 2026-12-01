@@ -96,9 +96,7 @@ export default function VeriVibeWebPage() {
     html.setAttribute("data-theme", theme);
     html.style.setProperty(
       "--vv-font-sans",
-      locale === "ar"
-        ? "var(--vv-font-ar), var(--vv-font-en), system-ui, sans-serif"
-        : "var(--vv-font-en), var(--vv-font-ar), system-ui, sans-serif"
+      '"Cairo", system-ui, sans-serif'
     );
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify({ locale, theme }));

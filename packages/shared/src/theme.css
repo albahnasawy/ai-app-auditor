@@ -85,7 +85,7 @@ body {
   overflow-x: hidden;
   background-color: var(--vv-bg);
   color: var(--vv-text);
-  font-family: var(--vv-font-sans, "IBM Plex Sans Arabic", "Inter", "Segoe UI", system-ui, sans-serif);
+  font-family: var(--vv-font-sans, "Cairo", "Segoe UI", system-ui, sans-serif);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }

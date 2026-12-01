@@ -32,9 +32,16 @@
   "bundle": {
     "active": true,
     "targets": ["nsis", "msi"],
+    "publisher": "VeriVibe",
+    "copyright": "Copyright (c) 2026 VeriVibe",
     "category": "DeveloperTool",
     "shortDescription": "VeriVibe — AI-Generated Apps Auditor",
     "longDescription": "Independent bilingual auditor for AI-generated apps and websites, verifying real operation, security headers, exposed secrets, and data saving with ready-to-copy fix prompts.",
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "http://timestamp.digicert.com"
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
