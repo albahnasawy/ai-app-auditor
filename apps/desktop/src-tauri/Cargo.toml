@@ -1,6 +1,6 @@
 [package]
 name = "verivibe-desktop"
-version = "1.0.0"
+version = "1.0.1"
 description = "VeriVibe — Independent Windows 11 Frameless auditor for AI-generated apps and websites"
 authors = ["albahnasawy"]
 edition = "2021"
