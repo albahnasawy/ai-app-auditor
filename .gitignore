@@ -30,3 +30,5 @@ skill-repo/
 
 # Local source archives
 *.zip
+!apps/web/public/downloads/*.zip
+!apps/desktop/public/downloads/*.zip

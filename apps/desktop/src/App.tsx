@@ -792,14 +792,14 @@ export default function App() {
                 {dict.brandTagline}
               </p>
               <div className="vv-controls">
-                <button
-                  type="button"
+                <a
                   className="vv-btn-ghost"
-                  onClick={() => openLink("https://github.com/albahnasawy/ai-app-auditor-skill")}
+                  href="/downloads/verivibe-skill.zip"
+                  download="verivibe-skill.zip"
                 >
                   <Sparkles size={15} />
                   <span>{dict.skillLinkLabel}</span>
-                </button>
+                </a>
               </div>
             </div>
 

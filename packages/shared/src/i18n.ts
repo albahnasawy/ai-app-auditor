@@ -122,7 +122,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       "مدقق مستقل يكشف الفارق بين الواجهة الجاهزة والتشغيل الحقيقي والأمان وحفظ البيانات — بأدلة فعلية وبرومبتات إصلاح جاهزة.",
     webBadge: "نسخة الويب",
     desktopBadge: "سطح المكتب • Windows 11",
-    skillLinkLabel: "الـ Skill للوكلاء",
+    skillLinkLabel: "تحميل الـ Skill",
     downloadWindowsLabel: "تحميل نسخة Windows",
     downloadWindowsChecking: "جارٍ تجهيز التحميل...",
     downloadWindowsUnavailable:
@@ -309,7 +309,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       "Independent auditor revealing the gap between shiny UI and real operation, security, and data saving — with concrete evidence & copyable fix prompts.",
     webBadge: "Web Edition",
     desktopBadge: "Desktop • Windows 11",
-    skillLinkLabel: "Agent Skill",
+    skillLinkLabel: "Download Skill",
     downloadWindowsLabel: "Download Windows",
     downloadWindowsChecking: "Preparing download...",
     downloadWindowsUnavailable:

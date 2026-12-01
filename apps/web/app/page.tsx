@@ -339,9 +339,8 @@ export default function VeriVibeWebPage() {
             </button>
             <a
               className="vv-btn-ghost"
-              href="https://github.com/albahnasawy/ai-app-auditor-skill"
-              target="_blank"
-              rel="noreferrer"
+              href="/downloads/verivibe-skill.zip"
+              download="verivibe-skill.zip"
             >
               <Sparkles size={15} />
               <span>{dict.skillLinkLabel}</span>
