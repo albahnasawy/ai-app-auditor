@@ -80,3 +80,7 @@ Automated `.exe` (NSIS) and `.msi` installers are also built automatically on Wi
 - Never fabricate results; unrun checks are explicitly marked as unverified.
 - Always separate **Live Probe** from **Code Evidence**.
 - Never expose or log secrets/tokens in reports — only their location.
+
+### Code Signing & License / التوقيع الرقمي والترخيص
+- **License:** [MIT License](./LICENSE)
+- **Windows Code Signing & Privacy Policy:** Free code signing provided by [SignPath.io](https://signpath.io/), using a certificate by [SignPath Foundation](https://signpath.org/) — see [SIGNING_POLICY.md](./SIGNING_POLICY.md).

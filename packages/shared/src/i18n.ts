@@ -8,6 +8,8 @@ export interface Dictionary {
   desktopBadge: string;
   skillLinkLabel: string;
   downloadWindowsLabel: string;
+  downloadWindowsChecking: string;
+  downloadWindowsUnavailable: string;
   githubLinkLabel: string;
   themeDark: string;
   themeLight: string;
@@ -122,6 +124,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     desktopBadge: "سطح المكتب • Windows 11",
     skillLinkLabel: "الـ Skill للوكلاء",
     downloadWindowsLabel: "تحميل نسخة Windows",
+    downloadWindowsChecking: "جارٍ تجهيز التحميل...",
+    downloadWindowsUnavailable:
+      "نسخة Windows قيد التجهيز والنشر حالياً. سيبدأ التحميل المباشر لملف .exe فور توفر الإصدار المعتمد.",
     githubLinkLabel: "GitHub",
     themeDark: "الوضع الداكن",
     themeLight: "الوضع الفاتح",
@@ -306,6 +311,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     desktopBadge: "Desktop • Windows 11",
     skillLinkLabel: "Agent Skill",
     downloadWindowsLabel: "Download Windows",
+    downloadWindowsChecking: "Preparing download...",
+    downloadWindowsUnavailable:
+      "The Windows installer is currently being built and published. Direct .exe download will begin automatically once ready.",
     githubLinkLabel: "GitHub",
     themeDark: "Dark Mode",
     themeLight: "Light Mode",

@@ -69,6 +69,8 @@ export default function VeriVibeWebPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
   const [historyMsg, setHistoryMsg] = useState("");
+  const [downloadingWin, setDownloadingWin] = useState(false);
+  const [downloadNotice, setDownloadNotice] = useState("");
 
   const dict = DICTIONARY[locale];
 
@@ -104,6 +106,24 @@ export default function VeriVibeWebPage() {
       // ignore
     }
   }, [locale, theme]);
+
+  async function handleDownloadWindows() {
+    setDownloadNotice("");
+    setDownloadingWin(true);
+    try {
+      const res = await fetch("/api/download-windows?check=1");
+      const data = await res.json();
+      if (data?.available) {
+        window.location.href = "/api/download-windows";
+      } else {
+        setDownloadNotice(dict.downloadWindowsUnavailable);
+      }
+    } catch {
+      setDownloadNotice(dict.downloadWindowsUnavailable);
+    } finally {
+      setDownloadingWin(false);
+    }
+  }
 
   function saveReport(r: Report) {
     const next = [r, ...reports].slice(0, 25);
@@ -306,15 +326,17 @@ export default function VeriVibeWebPage() {
               {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
               <span>{theme === "dark" ? dict.themeLight : dict.themeDark}</span>
             </button>
-            <a
+            <button
+              type="button"
               className="vv-btn-ghost"
-              href="https://github.com/albahnasawy/ai-app-auditor/releases/latest"
-              target="_blank"
-              rel="noreferrer"
+              onClick={handleDownloadWindows}
+              disabled={downloadingWin}
             >
               <MonitorDown size={16} />
-              <span>{dict.downloadWindowsLabel}</span>
-            </a>
+              <span>
+                {downloadingWin ? dict.downloadWindowsChecking : dict.downloadWindowsLabel}
+              </span>
+            </button>
             <a
               className="vv-btn-ghost"
               href="https://github.com/albahnasawy/ai-app-auditor-skill"
@@ -329,6 +351,29 @@ export default function VeriVibeWebPage() {
       </header>
 
       <main className="vv-container">
+        {downloadNotice && (
+          <div
+            className="vv-card vv-no-print"
+            style={{
+              marginTop: 12,
+              marginBottom: 4,
+              borderColor: "var(--vv-medium)",
+              background: "var(--vv-medium-bg)",
+            }}
+          >
+            <div className="vv-finding-head">
+              <span style={{ fontWeight: 600 }}>{downloadNotice}</span>
+              <button
+                type="button"
+                className="vv-btn-ghost"
+                style={{ minHeight: 32, padding: "4px 10px" }}
+                onClick={() => setDownloadNotice("")}
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        )}
         <section className="vv-card vv-no-print">
           <p className="vv-muted">{dict.brandTagline}</p>
           <div className="vv-tabs" style={{ marginTop: 14 }}>
