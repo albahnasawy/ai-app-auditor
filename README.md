@@ -6,6 +6,7 @@
     Web App (Next.js) &bull; Windows 11 Frameless Desktop App (Tauri v2) &bull; Bilingual (AR RTL / EN LTR)
   </p>
   <p>
+    <a href="https://verivibe-ai.vercel.app/"><strong>Live Web App</strong></a> &bull;
     <a href="https://github.com/albahnasawy/ai-app-auditor">Main Repo</a> &bull;
     <a href="https://github.com/albahnasawy/ai-app-auditor-skill">Agent Skill Repo</a> &bull;
     <a href="https://github.com/albahnasawy/ai-app-auditor/releases">Windows Releases (.exe / .msi)</a>
@@ -19,7 +20,7 @@
 **VeriVibe** هو مدقق مستقل للتطبيقات والمواقع المولّدة بالذكاء الاصطناعي (لغير المبرمجين والمطورين)، يكشف الفارق بين **«التطبيق الذي يبدو شغالاً»** و**«التطبيق الذي يعمل فعلاً بأمان وحفظ حقيقي»**.
 
 ### المميزات الأساسية
-- **نسخة ويب (`apps/web`):** مبنية بـ Next.js مع فحص حي من السيرفر دون قيود المتصفح (CORS)، قابلة للنشر مباشرة على Vercel.
+- **نسخة ويب حيّة (`apps/web`):** متاحة الآن على **[verivibe-ai.vercel.app](https://verivibe-ai.vercel.app/)** — مبنية بـ Next.js مع فحص حي من السيرفر دون قيود المتصفح (CORS).
 - **نسخة سطح مكتب (`apps/desktop`):** مبنية بـ **Tauri v2 + Rust** بنافذة **Windows 11 Frameless** وتأثير زجاجي (**Mica / Acrylic**)، مع فحص مباشر للشبكة ومسح فوري لمجلدات المشاريع المحلية.
 - **المحاور الستة للتدقيق:**
   1. التشغيل الحقيقي
