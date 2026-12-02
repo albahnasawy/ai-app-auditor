@@ -7,34 +7,10 @@ import {
   type Finding,
   type Locale,
 } from "@verivibe/shared";
+import { SsrfBlockedError, assertSafePublicUrl, safeFetchTimed } from "../_lib/ssrf";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-async function fetchTimed(
-  url: string,
-  init?: RequestInit,
-  timeoutMs = 15000
-): Promise<{ status: number; ms: number; headers: Headers; text: string }> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  const start = Date.now();
-  try {
-    const res = await fetch(url, {
-      ...init,
-      signal: controller.signal,
-      redirect: "follow",
-      headers: {
-        "User-Agent": "VeriVibe-Web/1.0 (server-side probe)",
-        ...(init?.headers || {}),
-      },
-    });
-    const text = await res.text();
-    return { status: res.status, ms: Date.now() - start, headers: res.headers, text };
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 export async function POST(req: NextRequest) {
   const startedAt = new Date().toISOString();
@@ -54,17 +30,19 @@ export async function POST(req: NextRequest) {
 
   let target: URL;
   try {
-    target = new URL(rawUrl);
-    if (target.protocol !== "http:" && target.protocol !== "https:") {
-      throw new Error("bad protocol");
-    }
-  } catch {
+    target = await assertSafePublicUrl(rawUrl);
+  } catch (e) {
+    const blocked = e instanceof SsrfBlockedError;
     return NextResponse.json(
       {
         ok: false,
-        error: ar
-          ? "الرابط غير صحيح. استخدم رابطاً يبدأ بـ https:// أو http://"
-          : "Invalid URL. Use a full URL starting with https:// or http://",
+        error: blocked
+          ? ar
+            ? `تم حظر الرابط لأسباب أمنية (SSRF): ${e.message}`
+            : `Target blocked by SSRF policy: ${e.message}`
+          : ar
+            ? "الرابط غير صحيح. استخدم رابطاً يبدأ بـ https:// أو http://"
+            : "Invalid URL. Use a full URL starting with https:// or http://",
       },
       { status: 400 }
     );
@@ -89,7 +67,7 @@ export async function POST(req: NextRequest) {
   let headers = new Headers();
 
   try {
-    const r = await fetchTimed(url);
+    const r = await safeFetchTimed(url);
     mainStatus = r.status;
     mainMs = r.ms;
     headers = r.headers;
@@ -158,17 +136,18 @@ export async function POST(req: NextRequest) {
     if (!headers.get("strict-transport-security")) missing.push("Strict-Transport-Security");
     if (!headers.get("x-frame-options")) missing.push("X-Frame-Options");
     if (!headers.get("x-content-type-options")) missing.push("X-Content-Type-Options");
+    if (!headers.get("referrer-policy")) missing.push("Referrer-Policy");
     const ok = missing.length === 0;
     const title = ok
       ? ar
-        ? "ترويسات الأمان الأساسية موجودة"
-        : "Core security headers are present"
+        ? "ترويسات الأمان الأساسية موجودة (OWASP A05)"
+        : "Core OWASP security headers are present"
       : ar
-        ? `ترويسات أمان ناقصة: ${missing.join("، ")}`
-        : `Missing security headers: ${missing.join(", ")}`;
+        ? `ترويسات أمان ناقصة (OWASP A05): ${missing.join("، ")}`
+        : `Missing OWASP security headers: ${missing.join(", ")}`;
     const evidence = ar
-      ? `GET ${url} -> ${mainStatus} في ${mainMs}ms. CSP=${headers.get("content-security-policy") ? "موجودة" : "غائبة"}، HSTS=${headers.get("strict-transport-security") ? "موجودة" : "غائبة"}، X-Frame-Options=${headers.get("x-frame-options") ? "موجودة" : "غائبة"}، X-Content-Type-Options=${headers.get("x-content-type-options") ? "موجودة" : "غائبة"}`
-      : `GET ${url} -> ${mainStatus} in ${mainMs}ms. CSP=${headers.get("content-security-policy") ? "present" : "missing"}, HSTS=${headers.get("strict-transport-security") ? "present" : "missing"}, X-Frame-Options=${headers.get("x-frame-options") ? "present" : "missing"}, X-Content-Type-Options=${headers.get("x-content-type-options") ? "present" : "missing"}`;
+      ? `GET ${url} -> ${mainStatus} في ${mainMs}ms. CSP=${headers.get("content-security-policy") ? "موجودة" : "غائبة"}، HSTS=${headers.get("strict-transport-security") ? "موجودة" : "غائبة"}، X-Frame-Options=${headers.get("x-frame-options") ? "موجودة" : "غائبة"}، X-Content-Type-Options=${headers.get("x-content-type-options") ? "موجودة" : "غائبة"}، Referrer-Policy=${headers.get("referrer-policy") ? "موجودة" : "غائبة"}`
+      : `GET ${url} -> ${mainStatus} in ${mainMs}ms. CSP=${headers.get("content-security-policy") ? "present" : "missing"}, HSTS=${headers.get("strict-transport-security") ? "present" : "missing"}, X-Frame-Options=${headers.get("x-frame-options") ? "present" : "missing"}, X-Content-Type-Options=${headers.get("x-content-type-options") ? "present" : "missing"}, Referrer-Policy=${headers.get("referrer-policy") ? "present" : "missing"}`;
     const fix = ok
       ? [ar ? "لا إجراء مطلوب." : "No action needed."]
       : ar
@@ -195,11 +174,56 @@ export async function POST(req: NextRequest) {
       },
       ok
     );
+
+    // 2b. Cookie flags check (OWASP A07) — live if Set-Cookie present
+    const setCookie = headers.get("set-cookie");
+    if (setCookie) {
+      const lowerCookie = setCookie.toLowerCase();
+      const missingCookieFlags: string[] = [];
+      if (!lowerCookie.includes("httponly")) missingCookieFlags.push("HttpOnly");
+      if (!lowerCookie.includes("secure")) missingCookieFlags.push("Secure");
+      if (!lowerCookie.includes("samesite=")) missingCookieFlags.push("SameSite");
+      const cookieOk = missingCookieFlags.length === 0;
+      const cookieTitle = cookieOk
+        ? ar
+          ? "كوكيز الجلسة مضبوطة بأعلام الأمان (OWASP A07)"
+          : "Response cookies include HttpOnly, Secure, and SameSite flags"
+        : ar
+          ? `كوكيز بدون أعلام أمان كاملة (OWASP A07): ينقصها ${missingCookieFlags.join("، ")}`
+          : `Cookies missing security flags (OWASP A07): ${missingCookieFlags.join(", ")}`;
+      const cookieEvidence = ar
+        ? `رصد ترويسة Set-Cookie في الرد من ${url}. الأعلام المفقودة: ${cookieOk ? "لا يوجد" : missingCookieFlags.join("، ")}`
+        : `Observed Set-Cookie header from ${url}. Missing flags: ${cookieOk ? "none" : missingCookieFlags.join(", ")}`;
+      const cookieFix = cookieOk
+        ? [ar ? "لا إجراء مطلوب." : "No action needed."]
+        : ar
+          ? [
+              "اضبط HttpOnly و Secure و SameSite=Lax أو Strict على كوكيز الجلسة والمصادقة",
+              "أعد الفحص الحي وتأكد من اختفاء التحذير",
+            ]
+          : [
+              "Set HttpOnly, Secure, and SameSite=Lax/Strict on session and auth cookies",
+              "Re-run the live audit to verify",
+            ];
+      push(
+        {
+          id: "cookies",
+          pillar: "security",
+          title: cookieTitle,
+          severity: cookieOk ? "pass" : "medium",
+          kind: "live",
+          evidence: cookieEvidence,
+          fix: cookieFix,
+          prompt: buildFixPrompt(locale, url, cookieTitle, cookieEvidence, cookieFix),
+        },
+        cookieOk
+      );
+    }
   }
 
   // 3. robots.txt — live
   try {
-    const r = await fetchTimed(`${origin}/robots.txt`);
+    const r = await safeFetchTimed(`${origin}/robots.txt`);
     const disallowsAdmin = /Disallow:\s*\/admin/i.test(r.text);
     const exists = r.status === 200;
     const ok = exists && disallowsAdmin;
@@ -310,7 +334,7 @@ export async function POST(req: NextRequest) {
 
   // 5. /admin page — live
   try {
-    const r = await fetchTimed(`${origin}/admin`);
+    const r = await safeFetchTimed(`${origin}/admin`);
     const hasPasswordField = /type=["']password["']/i.test(r.text);
     const hasDataLeak =
       /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(r.text) &&
@@ -461,23 +485,23 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 8. Mobile / RTL — honestly not measurable from server
+  // 8. Mobile / RTL-LTR & i18n — honestly not measurable from server
   {
     const title = ar
-      ? "لم يُفحص من السيرفر — يحتاج فحصاً في المتصفح على 390px"
-      : "Not measurable from server — needs real browser check at 390px";
+      ? "لم يُفحص من السيرفر — يحتاج فحصاً في المتصفح على 390px (RTL/LTR & i18n)"
+      : "Not measurable from server — needs real browser check at 390px (RTL/LTR & i18n)";
     const evidence = ar
-      ? "فحص العرض على 390 بكسل والاتجاه العربي لا يمكن قياسهما من السيرفر. استخدم لوحة الفحص الذاتي لقياس هذه الصفحة، وافحص التطبيق المستهدف في متصفح حقيقي."
-      : "390px mobile layout, touch targets, and RTL alignment cannot be measured from an HTTP fetch. Run a real browser check (or use the Self-Audit tab for VeriVibe itself).";
+      ? "فحص العرض على 390 بكسل والاتجاه (RTL للعربية / LTR للإنجليزية أو تبديل اللغات) لا يمكن قياسهما من السيرفر. استخدم لوحة الفحص الذاتي لقياس هذه الصفحة، وافحص التطبيق المستهدف في متصفح حقيقي."
+      : "390px mobile layout, touch targets, and RTL/LTR direction & i18n switching cannot be measured from an HTTP fetch. Run a real browser check (or use the Self-Audit tab for VeriVibe itself).";
     const fix = ar
       ? [
           "افتح التطبيق في متصفح على عرض 390 بكسل",
-          "قارن عرض المحتوى بعرض الشاشة وسجل أي تمرير أفقي",
+          "قارن عرض المحتوى بعرض الشاشة وسجل أي تمرير أفقي، وتأكد من صحة dir/lang لكل لغة",
           "قس أزرار اللمس وتأكد أنها لا تقل عن 36 بكسل",
         ]
       : [
           "Open the app in a browser at 390px viewport width",
-          "Compare scrollWidth vs clientWidth to eliminate horizontal overflow",
+          "Compare scrollWidth vs clientWidth to eliminate horizontal overflow and verify dir/lang per locale",
           "Verify touch targets are at least 36px tall",
         ];
     push(

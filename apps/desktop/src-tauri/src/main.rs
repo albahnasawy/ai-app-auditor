@@ -126,37 +126,102 @@ async fn probe_api(url: String, method: String, body: String) -> Result<ApiProbe
     })
 }
 
-fn secret_rules() -> Vec<(Regex, &'static str, &'static str, &'static str)> {
+fn redact_snippet(line: &str, is_secret: bool) -> String {
+    let trimmed: String = line.trim().chars().take(120).collect();
+    if !is_secret {
+        return trimmed;
+    }
+    let quoted = Regex::new(r#"(["'])[^"']{6,}["']"#).unwrap();
+    let masked = quoted.replace_all(&trimmed, r#""[REDACTED]""#);
+    let prefixed = Regex::new(r"\b(AKIA[0-9A-Z]{4}|(?:sk|rk)_live_|ghp_|github_pat_|sk-)[0-9A-Za-z_-]+").unwrap();
+    prefixed.replace_all(&masked, "[REDACTED_KEY]").to_string()
+}
+
+fn secret_rules() -> Vec<(Regex, &'static str, &'static str, &'static str, bool)> {
     vec![
         (
             Regex::new(r"\bAKIA[0-9A-Z]{16}\b").unwrap(),
             "aws",
-            "Exposed AWS Access Key",
+            "OWASP A02: Exposed AWS Access Key",
             "critical",
+            true,
+        ),
+        (
+            Regex::new(r"\b(?:sk|rk)_live_[0-9A-Za-z]{16,}\b").unwrap(),
+            "stripe_live",
+            "OWASP A02 / Payment: Exposed Stripe Live Key",
+            "critical",
+            true,
+        ),
+        (
+            Regex::new(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----").unwrap(),
+            "private_key",
+            "OWASP A02: Embedded Private Key",
+            "critical",
+            true,
+        ),
+        (
+            Regex::new(r"\b(?:NEXT_PUBLIC_|VITE_|REACT_APP_)[A-Z0-9_]*(?:SECRET|SERVICE_ROLE|PRIVATE_KEY|JWT_SECRET)\b").unwrap(),
+            "public_secret_env",
+            "OWASP A02 / A05: Client-Exposed Secret Env Var",
+            "critical",
+            false,
         ),
         (
             Regex::new(r"\bghp_[A-Za-z0-9]{20,}\b").unwrap(),
             "ghp",
-            "Exposed GitHub Token",
+            "OWASP A02: Exposed GitHub Token",
             "critical",
+            true,
         ),
         (
             Regex::new(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b").unwrap(),
             "gh_pat",
-            "Exposed GitHub Fine-Grained Token",
+            "OWASP A02: Exposed GitHub Fine-Grained Token",
             "critical",
+            true,
         ),
         (
             Regex::new(r"\bsk-[A-Za-z0-9]{16,}\b").unwrap(),
             "openai",
-            "Exposed AI Model Secret Key",
+            "OWASP A02: Exposed AI Model Secret Key",
             "critical",
+            true,
         ),
         (
             Regex::new(r#"(?i)(api[_-]?key|secret|password)\s*[:=]\s*["'][^"'\n]{8,}["']"#).unwrap(),
             "hardcoded_secret",
-            "Hardcoded Secret in Source",
+            "OWASP A02: Hardcoded Secret in Source",
             "high",
+            true,
+        ),
+        (
+            Regex::new(r"\b(?:dangerouslySetInnerHTML|v-html)\b|\.innerHTML\s*=").unwrap(),
+            "xss_sink",
+            "OWASP A03: Potential XSS HTML Injection Sink",
+            "high",
+            false,
+        ),
+        (
+            Regex::new(r"\b(?:eval|new\s+Function)\s*\(").unwrap(),
+            "code_eval",
+            "OWASP A03: Dynamic Code Execution (eval)",
+            "high",
+            false,
+        ),
+        (
+            Regex::new(r"(?i)rejectUnauthorized\s*:\s*false|verify\s*=\s*False").unwrap(),
+            "tls_disabled",
+            "OWASP A05: TLS Certificate Verification Disabled",
+            "high",
+            false,
+        ),
+        (
+            Regex::new(r"(?i)\b(?:USING|WITH\s+CHECK)\s*\(\s*true\s*\)").unwrap(),
+            "permissive_rls",
+            "OWASP A01: Permissive SQL RLS Policy (true)",
+            "high",
+            false,
         ),
     ]
 }
@@ -195,7 +260,7 @@ fn scan_project_folder(root: String) -> Result<FolderScan, String> {
         let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
         if !matches!(
             ext,
-            "js" | "jsx" | "ts" | "tsx" | "json" | "html" | "css" | "env" | "md" | "py" | "rs"
+            "js" | "jsx" | "ts" | "tsx" | "json" | "html" | "css" | "env" | "md" | "py" | "rs" | "sql"
         ) {
             continue;
         }
@@ -225,7 +290,7 @@ fn scan_project_folder(root: String) -> Result<FolderScan, String> {
             saw_supabase = true;
         }
 
-        for (re, rule_id, rule, severity) in &rules {
+        for (re, rule_id, rule, severity, is_secret) in &rules {
             for (i, line) in text.lines().enumerate() {
                 if re.is_match(line) {
                     findings.push(CodeFinding {
@@ -234,7 +299,7 @@ fn scan_project_folder(root: String) -> Result<FolderScan, String> {
                         rule_id: rule_id.to_string(),
                         rule: rule.to_string(),
                         severity: severity.to_string(),
-                        snippet: line.trim().chars().take(120).collect(),
+                        snippet: redact_snippet(line, *is_secret),
                     });
                     if findings.len() > 200 {
                         break;

@@ -339,8 +339,7 @@ export default function VeriVibeWebPage() {
             </button>
             <a
               className="vv-btn-ghost"
-              href="/downloads/verivibe-skill.zip"
-              download="verivibe-skill.zip"
+              href="/api/download-skill"
             >
               <Sparkles size={15} />
               <span>{dict.skillLinkLabel}</span>

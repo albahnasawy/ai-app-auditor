@@ -116,13 +116,13 @@ export interface Dictionary {
 
 export const DICTIONARY: Record<Locale, Dictionary> = {
   ar: {
-    brandName: "VeriVibe",
-    brandSubtitle: "مدقق تطبيقات الذكاء الاصطناعي",
+    brandName: "VeriVibe Pro",
+    brandSubtitle: "مدقق OWASP والأنظمة الحساسة قبل النشر",
     brandTagline:
-      "مدقق مستقل يكشف الفارق بين الواجهة الجاهزة والتشغيل الحقيقي والأمان وحفظ البيانات — بأدلة فعلية وبرومبتات إصلاح جاهزة.",
+      "مدقق مستقل متوافق مع OWASP (Web & API) يكشف التشغيل الحقيقي والأمان وحفظ البيانات — بأدلة فعلية وبرومبتات إصلاح جاهزة للمشاريع العادية والحساسة.",
     webBadge: "نسخة الويب",
     desktopBadge: "سطح المكتب • Windows 11",
-    skillLinkLabel: "تحميل الـ Skill",
+    skillLinkLabel: "تحميل الـ Skill (Pro)",
     downloadWindowsLabel: "تحميل نسخة Windows",
     downloadWindowsChecking: "جارٍ تجهيز التحميل...",
     downloadWindowsUnavailable:
@@ -219,13 +219,14 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     },
     limitsSection: {
       title: "نطاق الاستخدام وحدود الفحص",
-      subtitle: "الشفافية الكاملة جزء من التدقيق المستقل — هذه الأمور تحتاج فحصاً بمتصفح أو وكيل برمجة:",
+      subtitle: "الشفافية الكاملة جزء من التدقيق المستقل — إليك حدود الفحص السريع وما يلزم للمشاريع الحساسة:",
       items: [
-        "لا أهاجم خادماً من المتصفح وحده؛ الفحص الحي يتم من السيرفر أو عبر محرك Rust في تطبيق سطح المكتب.",
+        "هذه الأداة تمثل خط دفاع أول قوياً قبل النشر؛ في المشاريع الحساسة (المدفوعات، البيانات المالية والحكومية، الصلاحيات المعقدة) لا تغني وحدها عن الاختبارات الآلية (Unit / E2E) ولا عن اختبار الاختراق المستقل.",
+        "لا أهاجم خادماً من المتصفح وحده؛ الفحص الحي يتم من السيرفر (مع حماية SSRF) أو عبر محرك Rust في تطبيق سطح المكتب.",
         "لا أشاهد مشاريع GitHub الخاصة ولا أي بيانات خلف تسجيل دخول دون صلاحية صريحة وتوكن في متغير بيئة.",
         "لا أثبت حفظ البيانات فعلياً من رابط خارجي وحده؛ نتائج الكود موسومة كـ «دليل كود» والحفظ الحقيقي يحتاج إدخال بيانات وإعادة تحميل بمتصفح.",
         "تدوير المفاتيح وتوكنات الإدارة لا يُفحص من الخارج، بل يُتحقق منه من لوحة تحكم الاستضافة نفسها.",
-        "فحص الملفات السريع يبحث عن أنماط الخطر المعروفة بحدود كلمة واضحة، وليس بديلاً عن مراجعة كود كاملة سطر بسطر.",
+        "فحص الملفات السريع يبحث عن أنماط OWASP والأسرار بحدود كلمة واضحة، وليس بديلاً عن مراجعة كود كاملة سطر بسطر عبر الـ Agent Skill.",
       ],
     },
     guideSection: {
@@ -280,9 +281,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
         desc: "ثبات العنوان والهوية والتصميم المميز بعيداً عن القوالب المكررة.",
       },
       mobile: {
-        title: "الموبايل والاتجاه RTL",
-        short: "الموبايل RTL",
-        desc: "الملاءمة على شاشة 390px بدون تمرير أفقي وأزرار لمس مريحة.",
+        title: "الموبايل واللغات (RTL/LTR)",
+        short: "الموبايل RTL/LTR",
+        desc: "الملاءمة على شاشة 390px بدون تمرير أفقي، صحة العربية والإنجليزية وi18n، وأزرار لمس >= 36px.",
       },
       maintenance: {
         title: "الصيانة",
@@ -303,13 +304,13 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     },
   },
   en: {
-    brandName: "VeriVibe",
-    brandSubtitle: "AI-Generated Apps Auditor",
+    brandName: "VeriVibe Pro",
+    brandSubtitle: "OWASP & Sensitive Systems Pre-Launch Auditor",
     brandTagline:
-      "Independent auditor revealing the gap between shiny UI and real operation, security, and data saving — with concrete evidence & copyable fix prompts.",
+      "Independent OWASP-aligned auditor revealing the gap between shiny UI and real operation, security, and data persistence — with concrete evidence & copyable fix prompts.",
     webBadge: "Web Edition",
     desktopBadge: "Desktop • Windows 11",
-    skillLinkLabel: "Download Skill",
+    skillLinkLabel: "Download Skill (Pro)",
     downloadWindowsLabel: "Download Windows",
     downloadWindowsChecking: "Preparing download...",
     downloadWindowsUnavailable:
@@ -406,13 +407,14 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     },
     limitsSection: {
       title: "Usage Scope & Audit Boundaries",
-      subtitle: "Transparency is core to independent auditing — these checks require a real browser or coding agent:",
+      subtitle: "Transparency is core to independent auditing — scope limits and high-stakes requirements:",
       items: [
-        "I never fake server probes from the browser alone; live checks run server-side or via the Rust desktop engine.",
+        "VeriVibe serves as a strong first line of defense before release; for sensitive systems (payments, financial/government PII, complex RBAC), it does not replace automated Unit/E2E test suites or independent penetration testing.",
+        "I never fake server probes from the browser alone; live checks run server-side (with SSRF protection) or via the Rust desktop engine.",
         "I cannot inspect private GitHub repos or behind-login flows without explicit authorization and an environment token.",
         "External probing alone cannot prove real database persistence; code checks are marked as Code Evidence until verified with test data + reload.",
         "Secret & token rotation can only be confirmed inside your hosting/service dashboard, never externally.",
-        "Pattern-based secret scanning uses strict word-boundary rules and does not replace a full line-by-line code review.",
+        "Pattern-based file scanning checks OWASP patterns & secrets and does not replace a full line-by-line review via the Agent Skill.",
       ],
     },
     guideSection: {
@@ -467,9 +469,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
         desc: "Consistent branding, page title, and distinctive UI beyond generic templates.",
       },
       mobile: {
-        title: "Mobile & RTL",
-        short: "Mobile / RTL",
-        desc: "390px responsiveness without horizontal overflow and >= 36px touch targets.",
+        title: "Mobile & i18n (RTL/LTR)",
+        short: "Mobile / i18n",
+        desc: "390px responsiveness without horizontal overflow, valid RTL/LTR & i18n, and >= 36px touch targets.",
       },
       maintenance: {
         title: "Maintenance",

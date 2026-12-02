@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { Locale } from "@verivibe/shared";
+import { SsrfBlockedError, assertSafePublicUrl, safeFetchTimed } from "../_lib/ssrf";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,19 +17,22 @@ export async function POST(req: NextRequest) {
   }
 
   const locale: Locale = body.locale === "en" ? "en" : "ar";
+  const ar = locale === "ar";
   const rawUrl = (body.url || "").trim();
+
   let target: URL;
   try {
-    target = new URL(rawUrl);
-    if (target.protocol !== "http:" && target.protocol !== "https:") {
-      throw new Error("bad protocol");
-    }
-  } catch {
+    target = await assertSafePublicUrl(rawUrl);
+  } catch (e) {
+    const blocked = e instanceof SsrfBlockedError;
     return NextResponse.json(
       {
         ok: false,
-        error:
-          locale === "ar"
+        error: blocked
+          ? ar
+            ? `تم حظر الرابط لأسباب أمنية (SSRF): ${e.message}`
+            : `Target blocked by SSRF policy: ${e.message}`
+          : ar
             ? "الرابط غير صحيح. استخدم رابطاً يبدأ بـ https:// أو http://"
             : "Invalid URL. Use a full URL starting with https:// or http://",
       },
@@ -41,40 +45,39 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         ok: false,
-        error: locale === "ar" ? "الطريقة غير مدعومة" : "Unsupported HTTP method",
+        error: ar ? "الطريقة غير مدعومة" : "Unsupported HTTP method",
       },
       { status: 400 }
     );
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
   const start = Date.now();
   try {
-    const res = await fetch(target.toString(), {
-      method,
-      signal: controller.signal,
-      redirect: "follow",
-      headers: {
-        "Content-Type": "application/json",
-        "User-Agent": "VeriVibe-Web/1.0 (server-side probe)",
+    const res = await safeFetchTimed(
+      target.toString(),
+      {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body:
+          method === "GET" || method === "HEAD"
+            ? undefined
+            : typeof body.body === "string"
+              ? body.body
+              : JSON.stringify(body.body ?? {}),
       },
-      body:
-        method === "GET" || method === "HEAD"
-          ? undefined
-          : typeof body.body === "string"
-            ? body.body
-            : JSON.stringify(body.body ?? {}),
-    });
-    const text = await res.text();
+      15000,
+      500_000
+    );
     return NextResponse.json({
       ok: true,
-      url: target.toString(),
+      url: res.finalUrl,
       method,
       status: res.status,
-      ms: Date.now() - start,
+      ms: res.ms,
       checkedAt: new Date().toISOString(),
-      bodySnippet: text.slice(0, 600),
+      bodySnippet: res.text.slice(0, 600),
     });
   } catch (e) {
     return NextResponse.json({
@@ -85,9 +88,7 @@ export async function POST(req: NextRequest) {
       ms: Date.now() - start,
       checkedAt: new Date().toISOString(),
       bodySnippet: "",
-      error: e instanceof Error ? e.message : locale === "ar" ? "فشل الطلب" : "Request failed",
+      error: e instanceof Error ? e.message : ar ? "فشل الطلب" : "Request failed",
     });
-  } finally {
-    clearTimeout(timer);
   }
 }
