@@ -1,6 +1,6 @@
 {
   "name": "@verivibe/desktop",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "type": "module",
   "description": "VeriVibe Desktop — Windows 11 Frameless Tauri v2 auditor for AI-generated apps",
