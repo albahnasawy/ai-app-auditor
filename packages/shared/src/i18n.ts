@@ -171,7 +171,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       title: "الفحص الحي للتطبيق المنشور",
       subtitle:
         "يفحص الرابط من السيرفر/الجهاز دون قيود CORS، ويميز بصراحة بين «فحص حي» و«دليل كود».",
-      urlPlaceholder: "https://your-app.vercel.app",
+      urlPlaceholder: "https://example.com",
       runBtn: "ابدأ الفحص الحي",
       runningBtn: "جارٍ الفحص الحي...",
       errorInvalidUrl: "الرابط غير صحيح. استخدم رابطاً يبدأ بـ https:// أو http://",
@@ -182,7 +182,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       title: "اختبار واجهة برمجية (API) دون تسجيل دخول",
       subtitle:
         "يرسل طلباً حقيقياً بدون توكن أو كوكيز لإثبات هل المسار محمي على السيرفر أم مكشوف.",
-      urlPlaceholder: "https://your-app.vercel.app/api/admin/users",
+      urlPlaceholder: "https://example.com/api/admin/users",
       bodyPlaceholder: "{}",
       runBtn: "أرسل طلباً دون دخول",
       runningBtn: "جارٍ الاتصال...",
@@ -265,7 +265,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       steps: [
         {
           title: "1. فحص الرابط الحي للتطبيق المنشور",
-          desc: "افتح تبويب «فحص رابط حي»، الصق رابط موقعك أو تطبيقك (مثل https://my-app.vercel.app)، واضغط «ابدأ الفحص الحي». سيفحص التطبيق الاستجابة، وترويسات الأمان، وملف robots.txt، وصفحة /admin، والأسرار المكشوفة، وإشارات الحفظ.",
+          desc: "افتح تبويب «فحص رابط حي»، الصق رابط موقعك أو تطبيقك (مثل https://example.com)، واضغط «ابدأ الفحص الحي». سيفحص التطبيق الاستجابة، وترويسات الأمان، وملف robots.txt، وصفحة /admin، والأسرار المكشوفة، وإشارات الحفظ.",
         },
         {
           title: "2. قراءة مقياس الجاهزية والفرق بين «فحص حي» و«دليل كود»",
@@ -375,7 +375,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       title: "Live Deployed App Audit",
       subtitle:
         "Probes your URL from the server/native runtime without browser CORS restrictions, clearly labeling Live Probe vs Code Evidence.",
-      urlPlaceholder: "https://your-app.vercel.app",
+      urlPlaceholder: "https://example.com",
       runBtn: "Run Live Audit",
       runningBtn: "Probing live...",
       errorInvalidUrl: "Invalid URL. Use a full URL starting with https:// or http://",
@@ -386,7 +386,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       title: "Unauthenticated API Endpoint Probe",
       subtitle:
         "Sends a real HTTP request with zero auth headers or cookies to verify server-side access control.",
-      urlPlaceholder: "https://your-app.vercel.app/api/admin/users",
+      urlPlaceholder: "https://example.com/api/admin/users",
       bodyPlaceholder: "{}",
       runBtn: "Send Unauth Request",
       runningBtn: "Sending request...",
@@ -469,7 +469,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       steps: [
         {
           title: "1. Run a Live URL Audit on Your Published App",
-          desc: "Open the 'Live URL Audit' tab, paste your deployed link (e.g. https://my-app.vercel.app), and click 'Run Live Audit'. VeriVibe checks reachability, security headers, robots.txt, /admin exposure, hardcoded secrets, and persistence signals.",
+          desc: "Open the 'Live URL Audit' tab, paste your deployed link (e.g. https://example.com), and click 'Run Live Audit'. VeriVibe checks reachability, security headers, robots.txt, /admin exposure, hardcoded secrets, and persistence signals.",
         },
         {
           title: "2. Understand 'Live Probe' vs 'Code Evidence'",
