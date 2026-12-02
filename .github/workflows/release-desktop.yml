@@ -69,7 +69,7 @@ jobs:
           }
 
           Copy-Item "apps/desktop/src-tauri/msix/Images/*.png" "$staging/Images/" -Force
-          $manifest = (Get-Content "apps/desktop/src-tauri/msix/AppxManifest.xml" -Raw) -creplace 'Version="[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+"', "Version=`"$msixVer`""
+          $manifest = (Get-Content "apps/desktop/src-tauri/msix/AppxManifest.xml" -Raw -Encoding UTF8) -creplace '(\s)Version="[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+"', "`$1Version=`"$msixVer`""
           [System.IO.File]::WriteAllText((Join-Path (Resolve-Path $staging) "AppxManifest.xml"), $manifest, (New-Object System.Text.UTF8Encoding($false)))
 
           $makeAppx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\MakeAppx.exe" |
