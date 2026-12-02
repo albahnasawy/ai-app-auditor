@@ -16,6 +16,7 @@ import {
   Moon,
   Printer,
   Radar,
+  RefreshCw,
   Send,
   ShieldAlert,
   Sparkles,
@@ -28,6 +29,7 @@ import {
   PILLAR_IDS,
   ReadinessGauge,
   VeriVibeLogo,
+  appendSensitiveFindings,
   downloadTextFile,
   reportToJson,
   reportToMarkdown,
@@ -38,11 +40,22 @@ import {
   type PillarId,
   type Report,
   type SelfAudit,
+  type SensitivityTier,
   type Theme,
 } from "@verivibe/shared";
 
 const STORAGE_KEY = "verivibe_web_reports_v1";
 const PREFS_KEY = "verivibe_web_prefs_v1";
+const DISMISSED_RELEASE_KEY = "verivibe_dismissed_release_v1";
+
+interface UpdateReleaseInfo {
+  version: string;
+  name: string;
+  notes: string;
+  releaseUrl: string;
+  downloadUrl: string;
+  hasInstaller: boolean;
+}
 
 type TabId = "live" | "api" | "files" | "history" | "self" | "guide" | "limits";
 
@@ -50,6 +63,7 @@ export default function VeriVibeWebPage() {
   const [locale, setLocale] = useState<Locale>("ar");
   const [theme, setTheme] = useState<Theme>("dark");
   const [tab, setTab] = useState<TabId>("live");
+  const [sensitivity, setSensitivity] = useState<SensitivityTier>("standard");
 
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -71,6 +85,9 @@ export default function VeriVibeWebPage() {
   const [historyMsg, setHistoryMsg] = useState("");
   const [downloadingWin, setDownloadingWin] = useState(false);
   const [downloadNotice, setDownloadNotice] = useState("");
+  const [updateInfo, setUpdateInfo] = useState<UpdateReleaseInfo | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateStatusMsg, setUpdateStatusMsg] = useState("");
 
   const dict = DICTIONARY[locale];
 
@@ -88,6 +105,8 @@ export default function VeriVibeWebPage() {
     } catch {
       // ignore storage restrictions
     }
+    checkForUpdates(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Apply dir, lang, theme, and font variables on <html>
@@ -106,6 +125,52 @@ export default function VeriVibeWebPage() {
       // ignore
     }
   }, [locale, theme]);
+
+  async function checkForUpdates(silent = false) {
+    if (!silent) {
+      setCheckingUpdate(true);
+      setUpdateStatusMsg("");
+    }
+    try {
+      const res = await fetch("/api/check-update", { cache: "no-store" });
+      const data = await res.json();
+      if (!data?.ok || !data?.version) {
+        if (!silent) setUpdateStatusMsg(dict.updateCheckFailed);
+        return;
+      }
+      let dismissed = "";
+      try {
+        dismissed = localStorage.getItem(DISMISSED_RELEASE_KEY) || "";
+      } catch {
+        // ignore
+      }
+      if (!silent || dismissed !== data.version) {
+        setUpdateInfo({
+          version: data.version,
+          name: data.name || data.version,
+          notes: data.notes || "",
+          releaseUrl: data.releaseUrl,
+          downloadUrl: data.downloadUrl,
+          hasInstaller: Boolean(data.hasInstaller),
+        });
+      }
+    } catch {
+      if (!silent) setUpdateStatusMsg(dict.updateCheckFailed);
+    } finally {
+      if (!silent) setCheckingUpdate(false);
+    }
+  }
+
+  function dismissUpdateBanner() {
+    if (updateInfo?.version) {
+      try {
+        localStorage.setItem(DISMISSED_RELEASE_KEY, updateInfo.version);
+      } catch {
+        // ignore
+      }
+    }
+    setUpdateInfo(null);
+  }
 
   async function handleDownloadWindows() {
     setDownloadNotice("");
@@ -166,16 +231,20 @@ export default function VeriVibeWebPage() {
         setError(data.error || dict.liveSection.errorFailed);
         return;
       }
-      const nextReport: Report = {
-        id: data.id,
-        source: "web",
-        target: data.target,
-        checkedAt: data.checkedAt,
-        readiness: data.readiness,
-        passed: data.passed,
-        total: data.total,
-        findings: data.findings,
-      };
+      const nextReport = appendSensitiveFindings(
+        {
+          id: data.id,
+          source: "web",
+          target: data.target,
+          checkedAt: data.checkedAt,
+          readiness: data.readiness,
+          passed: data.passed,
+          total: data.total,
+          findings: data.findings,
+        },
+        locale,
+        sensitivity
+      );
       setReport(nextReport);
       saveReport(nextReport);
     } catch {
@@ -237,7 +306,11 @@ export default function VeriVibeWebPage() {
         })
     );
     Promise.all(readers).then((items) => {
-      const r = scanUploadedTexts(items, locale, "web");
+      const r = appendSensitiveFindings(
+        scanUploadedTexts(items, locale, "web"),
+        locale,
+        sensitivity
+      );
       setReport(r);
       saveReport(r);
     });
@@ -344,11 +417,78 @@ export default function VeriVibeWebPage() {
               <Sparkles size={15} />
               <span>{dict.skillLinkLabel}</span>
             </a>
+            <button
+              type="button"
+              className="vv-btn-ghost"
+              onClick={() => checkForUpdates(false)}
+              disabled={checkingUpdate}
+            >
+              <RefreshCw size={15} />
+              <span>{checkingUpdate ? dict.checkingUpdatesBtn : dict.checkUpdatesBtn}</span>
+            </button>
           </div>
         </div>
       </header>
 
       <main className="vv-container">
+        {updateInfo && (
+          <div
+            className="vv-card vv-no-print"
+            style={{
+              marginTop: 12,
+              marginBottom: 4,
+              borderColor: "var(--vv-cyan)",
+              background: "rgba(6, 182, 212, 0.08)",
+            }}
+          >
+            <div className="vv-finding-head" style={{ gap: 10 }}>
+              <div>
+                <strong>
+                  {dict.updateAvailableTitle}: {updateInfo.version}
+                </strong>
+                {updateInfo.notes && (
+                  <p className="vv-muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
+                    {updateInfo.notes.split("\n")[0]}
+                  </p>
+                )}
+              </div>
+              <div className="vv-controls">
+                <a
+                  className="vv-btn-primary"
+                  href={updateInfo.hasInstaller ? updateInfo.downloadUrl : updateInfo.releaseUrl}
+                  target={updateInfo.hasInstaller ? undefined : "_blank"}
+                  rel={updateInfo.hasInstaller ? undefined : "noopener noreferrer"}
+                >
+                  <Download size={15} />
+                  <span>{dict.updateNowBtn}</span>
+                </a>
+                <button
+                  type="button"
+                  className="vv-btn-ghost"
+                  style={{ minHeight: 36, padding: "4px 10px" }}
+                  onClick={dismissUpdateBanner}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {updateStatusMsg && (
+          <div className="vv-card vv-no-print" style={{ marginTop: 12, marginBottom: 4 }}>
+            <div className="vv-finding-head">
+              <span>{updateStatusMsg}</span>
+              <button
+                type="button"
+                className="vv-btn-ghost"
+                style={{ minHeight: 36, padding: "4px 10px" }}
+                onClick={() => setUpdateStatusMsg("")}
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        )}
         {downloadNotice && (
           <div
             className="vv-card vv-no-print"
@@ -373,7 +513,27 @@ export default function VeriVibeWebPage() {
           </div>
         )}
         <section className="vv-card vv-no-print">
-          <p className="vv-muted">{dict.brandTagline}</p>
+          <div className="vv-finding-head" style={{ gap: 10 }}>
+            <p className="vv-muted" style={{ margin: 0 }}>{dict.brandTagline}</p>
+            <div className="vv-controls" style={{ alignItems: "center" }}>
+              <span className="vv-muted" style={{ fontSize: 13 }}>{dict.sensitivityLabel}</span>
+              <button
+                type="button"
+                className={sensitivity === "standard" ? "vv-tab active" : "vv-btn-ghost"}
+                onClick={() => setSensitivity("standard")}
+              >
+                <span>{dict.sensitivityStandard}</span>
+              </button>
+              <button
+                type="button"
+                className={sensitivity === "sensitive" ? "vv-tab active" : "vv-btn-ghost"}
+                onClick={() => setSensitivity("sensitive")}
+              >
+                <ShieldAlert size={15} />
+                <span>{dict.sensitivityHigh}</span>
+              </button>
+            </div>
+          </div>
           <div className="vv-tabs-nav" style={{ marginTop: 14 }}>
             <button
               type="button"
@@ -871,6 +1031,44 @@ export default function VeriVibeWebPage() {
             )}
           </section>
         )}
+        <footer
+          className="vv-card vv-no-print"
+          style={{ marginTop: 18, textAlign: "center", fontSize: 13 }}
+        >
+          <div style={{ fontWeight: 700, marginBottom: 6 }}>{dict.footer.creditsTitle}</div>
+          <div>
+            <strong>{dict.footer.developedBy}</strong>
+          </div>
+          <div
+            className="vv-controls"
+            style={{ justifyContent: "center", marginTop: 8, gap: 14 }}
+          >
+            <span>
+              {dict.footer.phoneLabel}{" "}
+              <a
+                href="https://wa.me/201000823808"
+                target="_blank"
+                rel="noopener noreferrer"
+                dir="ltr"
+                style={{ color: "var(--vv-cyan)", fontWeight: 600 }}
+              >
+                +201000823808
+              </a>
+            </span>
+            <span>
+              {dict.footer.websiteLabel}{" "}
+              <a
+                href="https://rightadvisorgroup.com/studio"
+                target="_blank"
+                rel="noopener noreferrer"
+                dir="ltr"
+                style={{ color: "var(--vv-cyan)", fontWeight: 600 }}
+              >
+                https://rightadvisorgroup.com/studio
+              </a>
+            </span>
+          </div>
+        </footer>
       </main>
     </div>
   );

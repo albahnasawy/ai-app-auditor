@@ -171,3 +171,11 @@ test("Next.js config defines mandatory OWASP security headers", async () => {
     assert.equal(keys.has(expected), true, `Missing security header in next.config.js: ${expected}`);
   }
 });
+
+test("isNewerVersion compares semantic release tags accurately", () => {
+  assert.equal(audit.isNewerVersion("v1.0.3", "1.0.2"), true);
+  assert.equal(audit.isNewerVersion("v1.1.0", "1.0.9"), true);
+  assert.equal(audit.isNewerVersion("v2.0.0", "1.9.9"), true);
+  assert.equal(audit.isNewerVersion("v1.0.2", "1.0.2"), false);
+  assert.equal(audit.isNewerVersion("v1.0.1", "1.0.2"), false);
+});

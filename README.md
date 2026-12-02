@@ -67,3 +67,8 @@ npm run build:desktop
 ### Code Signing & License / التوقيع الرقمي والترخيص
 - **License:** [MIT License](./LICENSE)
 - **Windows Code Signing & Privacy Policy:** Free code signing provided by [SignPath.io](https://signpath.io/), using a certificate by [SignPath Foundation](https://signpath.org/) — see [SIGNING_POLICY.md](./SIGNING_POLICY.md).
+
+### Design & Development / حقوق التصميم والتطوير
+- **تصميم وتطوير:** Right Advisor - Ahmed Al-Bahnasawy
+- **الهاتف / واتساب:** [+201000823808](https://wa.me/201000823808)
+- **الموقع الإلكتروني:** [https://rightadvisorgroup.com/studio](https://rightadvisorgroup.com/studio)

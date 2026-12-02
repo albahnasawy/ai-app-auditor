@@ -1,4 +1,4 @@
-import type { Finding, Locale, PillarId, Report } from "./types";
+import type { Finding, Locale, PillarId, Report, SensitivityTier } from "./types";
 
 export const PILLAR_IDS: PillarId[] = [
   "operation",
@@ -102,6 +102,22 @@ export function buildFixPrompt(
 export function computeReadiness(passed: number, total: number): number {
   if (total <= 0) return 0;
   return Math.round((passed / total) * 100);
+}
+
+export function isNewerVersion(latestTag: string, currentVersion: string): boolean {
+  const parse = (v: string): [number, number, number] => {
+    const clean = v.trim().replace(/^v/i, "").split("-")[0];
+    const parts = clean.split(".").map((n) => {
+      const parsed = parseInt(n, 10);
+      return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+    });
+    return [parts[0] || 0, parts[1] || 0, parts[2] || 0];
+  };
+  const [lMaj, lMin, lPat] = parse(latestTag);
+  const [cMaj, cMin, cPat] = parse(currentVersion);
+  if (lMaj !== cMaj) return lMaj > cMaj;
+  if (lMin !== cMin) return lMin > cMin;
+  return lPat > cPat;
 }
 
 export function scanUploadedTexts(
@@ -388,5 +404,117 @@ export function scanUploadedTexts(
     passed,
     total: findings.length,
     findings,
+  };
+}
+
+export function buildSensitiveChecklistFindings(locale: Locale, targetLabel: string): Finding[] {
+  const ar = locale === "ar";
+
+  const payTitle = ar
+    ? "بوابة المشاريع الحساسة — المدفوعات والـ Webhooks وIdempotency (يتطلب تحققاً)"
+    : "High-Stakes Gate — Payments, Webhooks & Idempotency (Verification Required)";
+  const payEvidence = ar
+    ? "تفعيل وضع المشروع الحساس يفرض التحقق أن التسعير والضرائب تُحسب على السيرفر فقط، وتوقيع Webhook يُفحص على Raw Body، والعمليات محمية بمفاتيح Idempotency وPCI-DSS."
+    : "High-Stakes mode requires verifying server-only price/tax calculation, raw-body cryptographic webhook signatures, idempotency keys/DB transactions, and PCI-DSS hygiene.";
+  const payFix = ar
+    ? [
+        "احسب السعر والضريبة والخصم والإجمالي على السيرفر من قاعدة البيانات فقط",
+        "تحقق تشفيرياً من توقيع الـ Webhook على Raw Body مع منع إعادة التشغيل",
+        "أضف Idempotency-Key ومعاملات قاعدة البيانات لمنع السحب المزدوج",
+      ]
+    : [
+        "Compute prices, taxes, discounts, and totals strictly on the server from DB records",
+        "Verify webhook signatures cryptographically on the raw body with replay protection",
+        "Enforce idempotency keys and DB transactions/locks against double-charges",
+      ];
+
+  const rbacTitle = ar
+    ? "بوابة المشاريع الحساسة — عزل المستأجرين وPII والصلاحيات المعقدة (يتطلب تحققاً)"
+    : "High-Stakes Gate — Multi-Tenant Isolation, PII & Complex RBAC (Verification Required)";
+  const rbacEvidence = ar
+    ? "يتطلب تدقيقاً سطراً بسطر للتأكد من استخراج tenant_id من الجلسة فقط، تقليل البيانات في الاستجابات (DTOs)، تشفير الحقول الحساسة، ومنع الاعتماد الذاتي (Maker-Checker)."
+    : "Requires line-by-line review confirming tenant_id is derived from verified sessions only, strict DTO minimization, encryption at rest, private signed URLs, and Maker-Checker rules.";
+  const rbacFix = ar
+    ? [
+        "استخرج tenant_id ومعرّف المستخدم من الجلسة الموثقة على السيرفر وليس من الطلب",
+        "أرجع الحقول المطلوبة فقط عبر DTOs واحفظ الملفات الحساسة بروابط موقّعة",
+        "اختبر التصعيد الأفقي والرأسي ومنع الاعتماد الذاتي على السيرفر",
+      ]
+    : [
+        "Derive tenant_id and actor identity strictly from verified server sessions",
+        "Filter sensitive PII fields via DTOs and serve private files via short-lived signed URLs",
+        "Test horizontal/vertical privilege escalation and Maker-Checker state transitions",
+      ];
+
+  const testTitle = ar
+    ? "بوابة المشاريع الحساسة — الاختبارات الآلية (Unit/E2E) والاختبار الأمني المستقل"
+    : "High-Stakes Gate — Automated Tests (Unit/E2E) & Independent Security Audit";
+  const testEvidence = ar
+    ? "الفحص السريع خط دفاع أول ولا يغني عن نجاح اختبارات Unit/Integration/E2E للمسارات الحساسة ولا عن اختبار اختراق ومراجعة امتثال مستقلة قبل الإنتاج."
+    : "Quick scanning is a first line of defense and does not replace passing Unit/Integration/E2E test suites on critical flows or an independent external penetration test.";
+  const testFix = ar
+    ? [
+        "أضف وشغّل اختبارات Unit وIntegration وE2E لتسجيل الدخول والصلاحيات والمدفوعات",
+        "قم بتشغيل npm audit / pip-audit وإغلاق الثغرات الحرجة والعالية",
+        "جدول مراجعة أمنية / اختبار اختراق مستقل قبل الإطلاق الفعلي",
+      ]
+    : [
+        "Add and run automated Unit, Integration, and E2E tests covering auth, RBAC, and payments",
+        "Run dependency vulnerability audits (npm audit / pip-audit) and remediate high/critical issues",
+        "Schedule an independent penetration test / compliance review prior to launch",
+      ];
+
+  return [
+    {
+      id: "sensitive-payments",
+      pillar: "security",
+      title: payTitle,
+      severity: "high",
+      kind: "code",
+      evidence: payEvidence,
+      fix: payFix,
+      prompt: buildFixPrompt(locale, targetLabel, payTitle, payEvidence, payFix),
+    },
+    {
+      id: "sensitive-rbac-pii",
+      pillar: "persistence",
+      title: rbacTitle,
+      severity: "high",
+      kind: "code",
+      evidence: rbacEvidence,
+      fix: rbacFix,
+      prompt: buildFixPrompt(locale, targetLabel, rbacTitle, rbacEvidence, rbacFix),
+    },
+    {
+      id: "sensitive-testing-gate",
+      pillar: "maintenance",
+      title: testTitle,
+      severity: "medium",
+      kind: "code",
+      evidence: testEvidence,
+      fix: testFix,
+      prompt: buildFixPrompt(locale, targetLabel, testTitle, testEvidence, testFix),
+    },
+  ];
+}
+
+export function appendSensitiveFindings(
+  report: Report,
+  locale: Locale,
+  tier: SensitivityTier
+): Report {
+  if (tier !== "sensitive") {
+    return { ...report, sensitivity: "standard" };
+  }
+  const extra = buildSensitiveChecklistFindings(locale, report.target);
+  const findings = [...report.findings, ...extra];
+  const passed = findings.filter((f) => f.severity === "pass").length;
+  return {
+    ...report,
+    sensitivity: "sensitive",
+    findings,
+    passed,
+    total: findings.length,
+    readiness: computeReadiness(passed, findings.length),
   };
 }

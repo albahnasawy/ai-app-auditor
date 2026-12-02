@@ -1,5 +1,6 @@
 export type Locale = "ar" | "en";
 export type Theme = "dark" | "light";
+export type SensitivityTier = "standard" | "sensitive";
 
 export type PillarId =
   | "operation"
@@ -29,6 +30,7 @@ export interface Report {
   source: "web" | "desktop";
   target: string;
   checkedAt: string;
+  sensitivity?: SensitivityTier;
   readiness: number;
   passed: number;
   total: number;

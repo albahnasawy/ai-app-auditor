@@ -7,9 +7,19 @@ export interface Dictionary {
   webBadge: string;
   desktopBadge: string;
   skillLinkLabel: string;
+  skillGithubLabel: string;
+  sensitivityLabel: string;
+  sensitivityStandard: string;
+  sensitivityHigh: string;
   downloadWindowsLabel: string;
   downloadWindowsChecking: string;
   downloadWindowsUnavailable: string;
+  checkUpdatesBtn: string;
+  checkingUpdatesBtn: string;
+  updateAvailableTitle: string;
+  updateNowBtn: string;
+  upToDateMsg: string;
+  updateCheckFailed: string;
   githubLinkLabel: string;
   themeDark: string;
   themeLight: string;
@@ -112,6 +122,12 @@ export interface Dictionary {
   pillars: Record<PillarId, { title: string; short: string; desc: string }>;
   severities: Record<Severity, string>;
   kinds: Record<EvidenceKind, string>;
+  footer: {
+    creditsTitle: string;
+    developedBy: string;
+    phoneLabel: string;
+    websiteLabel: string;
+  };
 }
 
 export const DICTIONARY: Record<Locale, Dictionary> = {
@@ -123,10 +139,20 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     webBadge: "نسخة الويب",
     desktopBadge: "سطح المكتب • Windows 11",
     skillLinkLabel: "تحميل الـ Skill (Pro)",
+    skillGithubLabel: "ريبو المهارة (GitHub)",
+    sensitivityLabel: "مستوى حساسية المشروع:",
+    sensitivityStandard: "قياسي",
+    sensitivityHigh: "حساس (مدفوعات • مالي/حكومي • صلاحيات)",
     downloadWindowsLabel: "تحميل نسخة Windows",
     downloadWindowsChecking: "جارٍ تجهيز التحميل...",
     downloadWindowsUnavailable:
       "نسخة Windows قيد التجهيز والنشر حالياً. سيبدأ التحميل المباشر لملف .exe فور توفر الإصدار المعتمد.",
+    checkUpdatesBtn: "فحص التحديثات",
+    checkingUpdatesBtn: "جارٍ الفحص...",
+    updateAvailableTitle: "يتوفر تحديث جديد",
+    updateNowBtn: "تحديث الآن",
+    upToDateMsg: "أنت تستخدم أحدث إصدار",
+    updateCheckFailed: "تعذر التحقق من التحديثات حالياً.",
     githubLinkLabel: "GitHub",
     themeDark: "الوضع الداكن",
     themeLight: "الوضع الفاتح",
@@ -167,7 +193,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       title: "فحص ملفات الكود المحلية",
       subtitle:
         "يبحث عن الأسرار المكشوفة وإشارات الحفظ في المتصفح مقابل الاتصال الفعلي بالسيرفر — دون رفع ملفاتك لجهة خارجية.",
-      dropHint: "اسحب ملفات المشروع هنا أو اختر ملفات (.js, .ts, .tsx, .env, .json, .html)",
+      dropHint: "اسحب ملفات المشروع هنا أو اختر ملفات (.js, .ts, .tsx, .sql, .py, .env, .json, .html)",
       selectFilesBtn: "اختر ملفات من جهازك",
       selectFolderBtn: "تصفح مجلد المشروع",
       folderPlaceholder: "C:\\Projects\\my-ai-app",
@@ -302,6 +328,12 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       live: "فحص حي",
       code: "دليل كود",
     },
+    footer: {
+      creditsTitle: "حقوق التصميم والتطوير",
+      developedBy: "تصميم وتطوير: Right Advisor - Ahmed Al-Bahnasawy",
+      phoneLabel: "الهاتف / واتساب:",
+      websiteLabel: "الموقع الإلكتروني:",
+    },
   },
   en: {
     brandName: "VeriVibe Pro",
@@ -311,10 +343,20 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     webBadge: "Web Edition",
     desktopBadge: "Desktop • Windows 11",
     skillLinkLabel: "Download Skill (Pro)",
+    skillGithubLabel: "Skill Repo (GitHub)",
+    sensitivityLabel: "Project Sensitivity:",
+    sensitivityStandard: "Standard",
+    sensitivityHigh: "High-Stakes (Payments • PII • RBAC)",
     downloadWindowsLabel: "Download Windows",
     downloadWindowsChecking: "Preparing download...",
     downloadWindowsUnavailable:
       "The Windows installer is currently being built and published. Direct .exe download will begin automatically once ready.",
+    checkUpdatesBtn: "Check Updates",
+    checkingUpdatesBtn: "Checking...",
+    updateAvailableTitle: "New update available",
+    updateNowBtn: "Update Now",
+    upToDateMsg: "You are on the latest version",
+    updateCheckFailed: "Could not check for updates right now.",
     githubLinkLabel: "GitHub",
     themeDark: "Dark Mode",
     themeLight: "Light Mode",
@@ -355,7 +397,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       title: "Local Code Scanner",
       subtitle:
         "Scans local source files for exposed secrets and browser-only storage signals — never uploads your code to third parties.",
-      dropHint: "Drop project files here or browse (.js, .ts, .tsx, .env, .json, .html)",
+      dropHint: "Drop project files here or browse (.js, .ts, .tsx, .sql, .py, .env, .json, .html)",
       selectFilesBtn: "Select Local Files",
       selectFolderBtn: "Browse Project Folder",
       folderPlaceholder: "C:\\Projects\\my-ai-app",
@@ -489,6 +531,12 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     kinds: {
       live: "Live Probe",
       code: "Code Evidence",
+    },
+    footer: {
+      creditsTitle: "Design & Development",
+      developedBy: "Designed & Developed by: Right Advisor - Ahmed Al-Bahnasawy",
+      phoneLabel: "Phone / WhatsApp:",
+      websiteLabel: "Website:",
     },
   },
 };

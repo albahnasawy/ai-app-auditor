@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Copy,
   Download,
+  ExternalLink,
   FileJson,
   FileText,
   FolderSearch,
@@ -14,6 +15,7 @@ import {
   History,
   Printer,
   Radar,
+  RefreshCw,
   Send,
   ShieldAlert,
   Sparkles,
@@ -24,9 +26,11 @@ import {
   PILLAR_IDS,
   ReadinessGauge,
   SECRET_PATTERNS,
+  appendSensitiveFindings,
   buildFixPrompt,
   computeReadiness,
   downloadTextFile,
+  isNewerVersion,
   reportToJson,
   reportToMarkdown,
   stripEncodedBlocks,
@@ -37,12 +41,23 @@ import {
   type PillarId,
   type Report,
   type SelfAudit,
+  type SensitivityTier,
   type Theme,
 } from "@verivibe/shared";
 import { TitleBar } from "./components/TitleBar";
+import desktopPkg from "../package.json";
 
 const STORAGE_KEY = "verivibe_desktop_reports_v1";
 const PREFS_KEY = "verivibe_desktop_prefs_v1";
+const CURRENT_VERSION = desktopPkg.version || "1.0.2";
+const RELEASES_API_URL =
+  "https://api.github.com/repos/albahnasawy/ai-app-auditor/releases/latest";
+
+interface UpdateReleaseInfo {
+  version: string;
+  notes: string;
+  downloadUrl: string;
+}
 
 interface RustProbeResult {
   url: string;
@@ -89,6 +104,7 @@ export default function App() {
   const [locale, setLocale] = useState<Locale>("ar");
   const [theme, setTheme] = useState<Theme>("dark");
   const [tab, setTab] = useState<TabId>("live");
+  const [sensitivity, setSensitivity] = useState<SensitivityTier>("standard");
 
   const [url, setUrl] = useState("");
   const [folder, setFolder] = useState("");
@@ -110,6 +126,9 @@ export default function App() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
   const [historyMsg, setHistoryMsg] = useState("");
+  const [updateInfo, setUpdateInfo] = useState<UpdateReleaseInfo | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateStatusMsg, setUpdateStatusMsg] = useState("");
 
   const dict = DICTIONARY[locale];
   const ar = locale === "ar";
@@ -127,6 +146,8 @@ export default function App() {
     } catch {
       // ignore
     }
+    checkForUpdates(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -167,6 +188,62 @@ export default function App() {
       await openExternal(href);
     } else {
       window.open(href, "_blank", "noopener,noreferrer");
+    }
+  }
+
+  async function checkForUpdates(silent = false) {
+    if (!silent) {
+      setCheckingUpdate(true);
+      setUpdateStatusMsg("");
+    }
+    try {
+      let release: {
+        tag_name?: string;
+        body?: string;
+        html_url?: string;
+        assets?: { name: string; browser_download_url: string }[];
+      } | null = null;
+
+      if (isTauriRuntime()) {
+        const res = await invoke<RustProbeResult>("probe_url", { url: RELEASES_API_URL });
+        if (res.status >= 200 && res.status < 300) {
+          release = JSON.parse(res.body_html);
+        }
+      } else {
+        const res = await fetch(RELEASES_API_URL, {
+          headers: { Accept: "application/vnd.github+json" },
+        });
+        if (res.ok) {
+          release = await res.json();
+        }
+      }
+
+      if (!release?.tag_name) {
+        if (!silent) setUpdateStatusMsg(dict.updateCheckFailed);
+        return;
+      }
+
+      if (isNewerVersion(release.tag_name, CURRENT_VERSION)) {
+        const assets = release.assets || [];
+        const picked =
+          assets.find((a) => a.name.toLowerCase().endsWith(".exe")) ||
+          assets.find((a) => a.name.toLowerCase().endsWith(".msi"));
+        setUpdateInfo({
+          version: release.tag_name,
+          notes: (release.body || "").slice(0, 240),
+          downloadUrl:
+            picked?.browser_download_url ||
+            release.html_url ||
+            "https://github.com/albahnasawy/ai-app-auditor/releases/latest",
+        });
+      } else if (!silent) {
+        setUpdateInfo(null);
+        setUpdateStatusMsg(`${dict.upToDateMsg} (v${CURRENT_VERSION}) ✓`);
+      }
+    } catch {
+      if (!silent) setUpdateStatusMsg(dict.updateCheckFailed);
+    } finally {
+      if (!silent) setCheckingUpdate(false);
     }
   }
 
@@ -522,16 +599,20 @@ export default function App() {
         false
       );
 
-      const nextReport: Report = {
-        id: `${Date.now()}-desktop-live`,
-        source: "desktop",
-        target,
-        checkedAt: new Date().toISOString(),
-        readiness: computeReadiness(passed, total),
-        passed,
-        total,
-        findings,
-      };
+      const nextReport = appendSensitiveFindings(
+        {
+          id: `${Date.now()}-desktop-live`,
+          source: "desktop",
+          target,
+          checkedAt: new Date().toISOString(),
+          readiness: computeReadiness(passed, total),
+          passed,
+          total,
+          findings,
+        },
+        locale,
+        sensitivity
+      );
       setReport(nextReport);
       saveReport(nextReport);
       setProgress(ar ? "اكتمل الفحص الحي." : "Live audit completed.");
@@ -701,16 +782,20 @@ export default function App() {
       });
 
       const passed = findings.filter((f) => f.severity === "pass").length;
-      const nextReport: Report = {
-        id: `${Date.now()}-folder`,
-        source: "desktop",
-        target: result.root,
-        checkedAt: new Date().toISOString(),
-        readiness: computeReadiness(passed, findings.length),
-        passed,
-        total: findings.length,
-        findings,
-      };
+      const nextReport = appendSensitiveFindings(
+        {
+          id: `${Date.now()}-folder`,
+          source: "desktop",
+          target: result.root,
+          checkedAt: new Date().toISOString(),
+          readiness: computeReadiness(passed, findings.length),
+          passed,
+          total: findings.length,
+          findings,
+        },
+        locale,
+        sensitivity
+      );
       setReport(nextReport);
       saveReport(nextReport);
       setProgress(
@@ -786,9 +871,65 @@ export default function App() {
 
       <div className="vv-desktop-scroll">
         <main className="vv-container">
+          {updateInfo && (
+            <div
+              className="vv-card vv-no-print"
+              style={{
+                marginBottom: 10,
+                borderColor: "var(--vv-cyan)",
+                background: "rgba(6, 182, 212, 0.08)",
+              }}
+            >
+              <div className="vv-finding-head" style={{ gap: 10 }}>
+                <div>
+                  <strong>
+                    {dict.updateAvailableTitle}: v{CURRENT_VERSION} → {updateInfo.version}
+                  </strong>
+                  {updateInfo.notes && (
+                    <p className="vv-muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
+                      {updateInfo.notes.split("\n")[0]}
+                    </p>
+                  )}
+                </div>
+                <div className="vv-controls">
+                  <button
+                    type="button"
+                    className="vv-btn-primary"
+                    onClick={() => openLink(updateInfo.downloadUrl)}
+                  >
+                    <Download size={15} />
+                    <span>{dict.updateNowBtn}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="vv-btn-ghost"
+                    style={{ minHeight: 36, padding: "4px 10px" }}
+                    onClick={() => setUpdateInfo(null)}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          {updateStatusMsg && (
+            <div className="vv-card vv-no-print" style={{ marginBottom: 10 }}>
+              <div className="vv-finding-head">
+                <span>{updateStatusMsg}</span>
+                <button
+                  type="button"
+                  className="vv-btn-ghost"
+                  style={{ minHeight: 36, padding: "4px 10px" }}
+                  onClick={() => setUpdateStatusMsg("")}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          )}
           <section className="vv-card vv-no-print">
-            <div className="vv-finding-head">
-              <p className="vv-muted" style={{ maxWidth: 680 }}>
+            <div className="vv-finding-head" style={{ gap: 10 }}>
+              <p className="vv-muted" style={{ maxWidth: 680, margin: 0 }}>
                 {dict.brandTagline}
               </p>
               <div className="vv-controls">
@@ -800,7 +941,43 @@ export default function App() {
                   <Sparkles size={15} />
                   <span>{dict.skillLinkLabel}</span>
                 </a>
+                <button
+                  type="button"
+                  className="vv-btn-ghost"
+                  onClick={() => openLink("https://github.com/albahnasawy/ai-app-auditor-skill")}
+                >
+                  <ExternalLink size={15} />
+                  <span>{dict.skillGithubLabel}</span>
+                </button>
+                <button
+                  type="button"
+                  className="vv-btn-ghost"
+                  onClick={() => checkForUpdates(false)}
+                  disabled={checkingUpdate}
+                >
+                  <RefreshCw size={15} />
+                  <span>{checkingUpdate ? dict.checkingUpdatesBtn : dict.checkUpdatesBtn}</span>
+                </button>
               </div>
+            </div>
+
+            <div className="vv-controls" style={{ marginTop: 12, alignItems: "center" }}>
+              <span className="vv-muted" style={{ fontSize: 13 }}>{dict.sensitivityLabel}</span>
+              <button
+                type="button"
+                className={sensitivity === "standard" ? "vv-tab active" : "vv-btn-ghost"}
+                onClick={() => setSensitivity("standard")}
+              >
+                <span>{dict.sensitivityStandard}</span>
+              </button>
+              <button
+                type="button"
+                className={sensitivity === "sensitive" ? "vv-tab active" : "vv-btn-ghost"}
+                onClick={() => setSensitivity("sensitive")}
+              >
+                <ShieldAlert size={15} />
+                <span>{dict.sensitivityHigh}</span>
+              </button>
             </div>
 
             <div className="vv-tabs-nav" style={{ marginTop: 14 }}>
@@ -1307,6 +1484,40 @@ export default function App() {
               )}
             </section>
           )}
+          <footer
+            className="vv-card vv-no-print"
+            style={{ marginTop: 18, textAlign: "center", fontSize: 13 }}
+          >
+            <div style={{ fontWeight: 700, marginBottom: 6 }}>{dict.footer.creditsTitle}</div>
+            <div>
+              <strong>{dict.footer.developedBy}</strong>
+            </div>
+            <div
+              className="vv-controls"
+              style={{ justifyContent: "center", marginTop: 8, gap: 10 }}
+            >
+              <button
+                type="button"
+                className="vv-btn-ghost"
+                onClick={() => openLink("https://wa.me/201000823808")}
+              >
+                <span>{dict.footer.phoneLabel}</span>
+                <span dir="ltr" style={{ color: "var(--vv-cyan)", fontWeight: 600 }}>
+                  +201000823808
+                </span>
+              </button>
+              <button
+                type="button"
+                className="vv-btn-ghost"
+                onClick={() => openLink("https://rightadvisorgroup.com/studio")}
+              >
+                <span>{dict.footer.websiteLabel}</span>
+                <span dir="ltr" style={{ color: "var(--vv-cyan)", fontWeight: 600 }}>
+                  https://rightadvisorgroup.com/studio
+                </span>
+              </button>
+            </div>
+          </footer>
         </main>
       </div>
     </div>
