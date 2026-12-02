@@ -1,4 +1,4 @@
-name: Release VeriVibe Desktop (Windows)
+name: Release VeriVibe Desktop (Windows & Microsoft Store MSIX)
 
 on:
   push:
@@ -36,12 +36,55 @@ jobs:
           tagName: v__VERSION__
           releaseName: "VeriVibe Desktop v__VERSION__"
           releaseBody: |
-            Windows 11 Frameless release of VeriVibe (.exe NSIS & .msi installers).
+            Windows 11 Frameless release of VeriVibe (.exe NSIS, .msi, and Microsoft Store .msix package).
             - Verify installer integrity using `SHA256SUMS.txt` attached below.
             - Web edition: https://verivibe-ai.vercel.app/
             - Agent Skill: https://github.com/albahnasawy/ai-app-auditor-skill
           releaseDraft: false
           prerelease: false
+
+      - name: Build Microsoft Store MSIX package
+        shell: pwsh
+        run: |
+          $conf = Get-Content "apps/desktop/src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json
+          $ver = $conf.version
+          $msixVer = "$ver.0"
+
+          $staging = "msix-staging"
+          New-Item -ItemType Directory -Force -Path "$staging/Images" | Out-Null
+
+          $exePath = "apps/desktop/src-tauri/target/release/verivibe-desktop.exe"
+          if (-not (Test-Path $exePath)) {
+            $exePath = Get-ChildItem "apps/desktop/src-tauri/target/release/*.exe" | Select-Object -First 1 -ExpandProperty FullName
+          }
+          Copy-Item $exePath "$staging/verivibe-desktop.exe" -Force
+
+          $wv2 = "apps/desktop/src-tauri/target/release/WebView2Loader.dll"
+          if (Test-Path $wv2) {
+            Copy-Item $wv2 "$staging/WebView2Loader.dll" -Force
+          }
+
+          Copy-Item "apps/desktop/src-tauri/msix/Images/*.png" "$staging/Images/" -Force
+          $manifest = (Get-Content "apps/desktop/src-tauri/msix/AppxManifest.xml" -Raw) -creplace 'Version="[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+"', "Version=`"$msixVer`""
+          [System.IO.File]::WriteAllText((Join-Path (Resolve-Path $staging) "AppxManifest.xml"), $manifest, (New-Object System.Text.UTF8Encoding($false)))
+
+          $makeAppx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\MakeAppx.exe" |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $makeAppx) {
+            throw "MakeAppx.exe not found in Windows Kits 10"
+          }
+
+          $outMsix = "VeriVibe_${ver}_x64.msix"
+          & $makeAppx pack /d $staging /p $outMsix /o /v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Output "Built Store MSIX: $outMsix"
+
+      - name: Upload Microsoft Store MSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: verivibe-msix-store
+          path: VeriVibe_*_x64.msix
 
       - name: Upload Windows installers artifact (for SignPath)
         id: upload
@@ -51,6 +94,7 @@ jobs:
           path: |
             apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
             apps/desktop/src-tauri/target/release/bundle/msi/*.msi
+            VeriVibe_*_x64.msix
           if-no-files-found: warn
 
       - name: Submit signing request to SignPath Foundation
@@ -68,7 +112,9 @@ jobs:
       - name: Generate SHA-256 checksums
         shell: pwsh
         run: |
-          $files = Get-ChildItem -Path "apps/desktop/src-tauri/target/release/bundle" -Include *.exe,*.msi -Recurse
+          $bundleFiles = Get-ChildItem -Path "apps/desktop/src-tauri/target/release/bundle" -Include *.exe,*.msi -Recurse
+          $msixFiles = Get-ChildItem -Path "." -Filter "VeriVibe_*_x64.msix"
+          $files = @($bundleFiles) + @($msixFiles)
           if ($files) {
             $lines = foreach ($f in $files) {
               $h = (Get-FileHash -Path $f.FullName -Algorithm SHA256).Hash.ToLower()
@@ -78,13 +124,17 @@ jobs:
             Get-Content "SHA256SUMS.txt"
           }
 
-      - name: Upload SHA256SUMS.txt to Release
+      - name: Upload MSIX & SHA256SUMS.txt to Release
         if: startsWith(github.ref, 'refs/tags/')
         continue-on-error: true
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if (Test-Path "SHA256SUMS.txt") {
-            gh release upload "${{ github.ref_name }}" "SHA256SUMS.txt" --clobber
+          $assets = @()
+          $msix = Get-ChildItem -Path "." -Filter "VeriVibe_*_x64.msix" | Select-Object -First 1
+          if ($msix) { $assets += $msix.FullName }
+          if (Test-Path "SHA256SUMS.txt") { $assets += "SHA256SUMS.txt" }
+          if ($assets.Count -gt 0) {
+            gh release upload "${{ github.ref_name }}" @assets --clobber
           }
