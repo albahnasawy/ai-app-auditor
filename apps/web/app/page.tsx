@@ -1067,6 +1067,14 @@ export default function VeriVibeWebPage() {
                 https://rightadvisorgroup.com/studio
               </a>
             </span>
+            <span>
+              <a
+                href="/privacy"
+                style={{ color: "var(--vv-cyan)", fontWeight: 600 }}
+              >
+                {locale === "ar" ? "سياسة الخصوصية" : "Privacy Policy"}
+              </a>
+            </span>
           </div>
         </footer>
       </main>
