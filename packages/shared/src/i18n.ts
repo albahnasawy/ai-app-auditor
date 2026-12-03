@@ -146,7 +146,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     downloadWindowsLabel: "تحميل نسخة Windows",
     downloadWindowsChecking: "جارٍ تجهيز التحميل...",
     downloadWindowsUnavailable:
-      "نسخة Windows قيد التجهيز والنشر حالياً. سيبدأ التحميل المباشر لملف .exe فور توفر الإصدار المعتمد.",
+      "تطبيق Windows قيد التجهيز والنشر على Microsoft Store حالياً؛ سيبدأ التحميل المباشر لملف التثبيت فور توفره.",
     checkUpdatesBtn: "فحص التحديثات",
     checkingUpdatesBtn: "جارٍ الفحص...",
     updateAvailableTitle: "يتوفر تحديث جديد",
@@ -350,7 +350,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     downloadWindowsLabel: "Download Windows",
     downloadWindowsChecking: "Preparing download...",
     downloadWindowsUnavailable:
-      "The Windows installer is currently being built and published. Direct .exe download will begin automatically once ready.",
+      "The Windows app is currently being prepared for Microsoft Store; direct installer download will start automatically once available.",
     checkUpdatesBtn: "Check Updates",
     checkingUpdatesBtn: "Checking...",
     updateAvailableTitle: "New update available",

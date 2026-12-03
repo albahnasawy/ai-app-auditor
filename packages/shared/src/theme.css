@@ -321,6 +321,63 @@ textarea {
   border-color: var(--vv-border-strong);
 }
 
+.vv-ms-store-badge-wrap {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+
+.vv-ms-store-badge-wrap ms-store-badge {
+  display: inline-block;
+  height: 40px;
+  line-height: 0;
+}
+
+.vv-ms-store-badge-wrap ms-store-badge::part(img) {
+  height: 40px;
+  width: auto;
+  border-radius: 8px;
+  display: block;
+}
+
+.vv-ms-store-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  line-height: 0;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.15s ease;
+}
+
+.vv-ms-store-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.vv-ms-store-btn:focus-visible {
+  outline: 2px solid var(--vv-cyan);
+  outline-offset: 2px;
+}
+
+.vv-ms-store-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.vv-ms-store-img {
+  display: block;
+  height: 40px;
+  width: auto;
+  border-radius: 8px;
+}
+
 .vv-btn-danger {
   min-height: 40px;
   padding: 8px 14px;

@@ -12,7 +12,6 @@ import {
   Globe,
   History,
   Languages,
-  MonitorDown,
   Moon,
   Printer,
   Radar,
@@ -43,6 +42,7 @@ import {
   type SensitivityTier,
   type Theme,
 } from "@verivibe/shared";
+import { MicrosoftStoreBadge } from "./components/MicrosoftStoreBadge";
 
 const STORAGE_KEY = "verivibe_web_reports_v1";
 const PREFS_KEY = "verivibe_web_prefs_v1";
@@ -399,17 +399,14 @@ export default function VeriVibeWebPage() {
               {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
               <span>{theme === "dark" ? dict.themeLight : dict.themeDark}</span>
             </button>
-            <button
-              type="button"
-              className="vv-btn-ghost"
-              onClick={handleDownloadWindows}
-              disabled={downloadingWin}
-            >
-              <MonitorDown size={16} />
-              <span>
-                {downloadingWin ? dict.downloadWindowsChecking : dict.downloadWindowsLabel}
-              </span>
-            </button>
+            <MicrosoftStoreBadge
+              locale={locale}
+              theme={theme}
+              downloading={downloadingWin}
+              onFallbackDownload={handleDownloadWindows}
+              label={dict.downloadWindowsLabel}
+              checkingLabel={dict.downloadWindowsChecking}
+            />
             <a
               className="vv-btn-ghost"
               href="/api/download-skill"
